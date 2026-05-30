@@ -4,16 +4,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Sidebar } from '../../shared/sidebar/sidebar';
-
-interface CoursItem {
-  id: number;
-  intitule: string;
-  professeur: string;
-  filiere: string;
-  credits: number;
-  semestre: string;
-  volume: number;
-}
+import { DataService, CoursItem } from '../../services/data';
 
 @Component({
   selector: 'app-cours',
@@ -32,12 +23,9 @@ export class Cours {
   showForm = false;
   isEditing = false;
 
-  coursList: CoursItem[] = [
-    { id: 1, intitule: 'Algorithmique', professeur: 'Dr. Mbarga Paul', filiere: 'Informatique', credits: 6, semestre: 'Semestre 1', volume: 45 },
-    { id: 2, intitule: 'Analyse Mathématique', professeur: 'Pr. Atangana Claire', filiere: 'Mathématiques', credits: 5, semestre: 'Semestre 1', volume: 40 },
-    { id: 3, intitule: 'Réseaux Informatiques', professeur: 'Dr. Biya Marc', filiere: 'Informatique', credits: 4, semestre: 'Semestre 2', volume: 35 },
-    { id: 4, intitule: 'Base de données', professeur: 'Dr. Nkoa Julie', filiere: 'Informatique', credits: 5, semestre: 'Semestre 2', volume: 40 },
-  ];
+  constructor(public dataService: DataService) {}
+
+  get coursList() { return this.dataService.coursList; }
 
   currentCours: CoursItem = this.emptyCours();
 
@@ -64,16 +52,20 @@ export class Cours {
     this.showForm = false;
   }
 
-  saveCours() {
-    if (this.isEditing) {
-      const index = this.coursList.findIndex(c => c.id === this.currentCours.id);
-      this.coursList[index] = { ...this.currentCours };
-    } else {
-      this.currentCours.id = Date.now();
-      this.coursList.push({ ...this.currentCours });
-    }
-    this.closeForm();
+ saveCours() {
+  const liste = this.dataService.coursList;
+  if(this.isEditing) {
+    const index = liste.findIndex(c => c.id === this.currentCours.id);
+    liste[index] = { ...this.currentCours};
+  } else {
+    this.currentCours.id = Date.now();
+    liste.push({ ...this.currentCours });
   }
+  this.dataService.coursList = liste;
+  this.closeForm();
+ }
+
+ 
 
   editCours(cours: CoursItem) {
     this.currentCours = { ...cours };
@@ -81,7 +73,8 @@ export class Cours {
     this.showForm = true;
   }
 
-  deleteCours(id: number) {
-    this.coursList = this.coursList.filter(c => c.id !== id);
-  }
+ deleteCours(id: number) {
+  this.dataService.coursList = this.dataService.coursList.filter(c => c.id !== id);
+ }
+  
 }

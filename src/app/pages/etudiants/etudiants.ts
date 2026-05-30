@@ -1,19 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { Sidebar } from '../../shared/sidebar/sidebar';
-
-interface Etudiant {
-  id: number;
-  nom: string;
-  email: string;
-  filiere: string;
-  niveau: string;
-  actif: boolean;
-}
+import { DataService, Etudiant } from '../../services/data';
 
 @Component({
   selector: 'app-etudiants',
@@ -33,17 +25,14 @@ export class Etudiants {
   showForm = false;
   isEditing = false;
 
-  etudiants: Etudiant[] = [
-    { id: 1, nom: 'Kamga Jean', email: 'kamga@uy1.cm', filiere: 'Informatique', niveau: 'Licence 1', actif: true },
-    { id: 2, nom: 'Nguemo Marie', email: 'nguemo@uy1.cm', filiere: 'Mathématiques', niveau: 'Master 1', actif: true },
-    { id: 3, nom: 'Talla Pierre', email: 'talla@uy1.cm', filiere: 'Physique', niveau: 'Licence 3', actif: false },
-    { id: 4, nom: 'Foko Sarah', email: 'foko@uy1.cm', filiere: 'Chimie', niveau: 'Licence 2', actif: true },
-  ];
+  constructor(public dataService: DataService) {}
+
+  get etudiants() { return this.dataService.etudiants; }
 
   currentEtudiant: Etudiant = this.emptyEtudiant();
 
   emptyEtudiant(): Etudiant {
-    return { id: 0, nom: '', email: '', filiere: '', niveau: 'Licence 1', actif: true };
+    return { id: 0, nom: '', matricule: '', email: '', filiere: '', niveau: 'Licence 1', actif: true };
   }
 
   filteredEtudiants() {
@@ -65,13 +54,15 @@ export class Etudiants {
   }
 
   saveEtudiant() {
+    const liste = this.dataService.etudiants;
     if (this.isEditing) {
-      const index = this.etudiants.findIndex(e => e.id === this.currentEtudiant.id);
-      this.etudiants[index] = { ...this.currentEtudiant };
+      const index = liste.findIndex(e => e.id === this.currentEtudiant.id);
+      liste[index] = { ...this.currentEtudiant };
     } else {
       this.currentEtudiant.id = Date.now();
-      this.etudiants.push({ ...this.currentEtudiant });
+      liste.push({ ...this.currentEtudiant });
     }
+    this.dataService.etudiants = liste;
     this.closeForm();
   }
 
@@ -82,6 +73,6 @@ export class Etudiants {
   }
 
   deleteEtudiant(id: number) {
-    this.etudiants = this.etudiants.filter(e => e.id !== id);
+    this.dataService.etudiants = this.dataService.etudiants.filter(e => e.id !== id);
   }
 }

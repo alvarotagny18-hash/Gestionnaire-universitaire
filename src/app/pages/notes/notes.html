@@ -1,1 +1,141 @@
-<p>notes works!</p>
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+    
+    <div class="top-navbar">
+      <h2>Gestion des Notes</h2>
+      <div class="navbar-right">
+        <span class="welcome">Bienvenue, Admin 👋</span>
+        <div class="avatar">A</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Cartes résumé -->
+      <div class="stats-grid animate__animated animate__fadeInDown">
+        <div class="stat-card">
+          <div class="stat-icon blue"><span>📊</span></div>
+          <div class="stat-info">
+            <h3>{{ getMoyenneGenerale() }}</h3>
+            <p>Moyenne générale</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><span>✅</span></div>
+          <div class="stat-info">
+            <h3>{{ getNbAdmis() }}</h3>
+            <p>Admis</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><span>❌</span></div>
+          <div class="stat-info">
+            <h3>{{ getNbRecales() }}</h3>
+            <p>Recalés</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><span>🏆</span></div>
+          <div class="stat-info">
+            <h3>{{ getMeilleureNote() }}/20</h3>
+            <p>Meilleure note</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-bar animate__animated animate__fadeInDown">
+        <input
+          type="text"
+          placeholder="🔍 Rechercher un étudiant..."
+          class="search-input"
+          [(ngModel)]="searchText"
+        />
+        <button class="btn-add" (click)="openForm()">
+          + Ajouter une note
+        </button>
+      </div>
+
+    @if (showForm) {
+  <div class="form-card animate__animated animate__fadeInDown">
+    <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} une note</h3>
+    <div class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Étudiant</mat-label>
+        <mat-select [(ngModel)]="currentNote.etudiant">
+          @for (nom of nomEtudiants; track nom) {
+            <mat-option [value]="nom">{{ nom }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Matière</mat-label>
+        <mat-select [(ngModel)]="currentNote.matiere">
+          @for (cours of nomCours; track cours) {
+            <mat-option [value]="cours">{{ cours }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Note (/20)</mat-label>
+        <input matInput type="number" min="0" max="20" [(ngModel)]="currentNote.note">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Semestre</mat-label>
+        <mat-select [(ngModel)]="currentNote.semestre">
+          <mat-option value="Semestre 1">Semestre 1</mat-option>
+          <mat-option value="Semestre 2">Semestre 2</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" (click)="closeForm()">Annuler</button>
+      <button class="btn-save" (click)="saveNote()">
+        {{ isEditing ? 'Modifier' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+}
+
+      <div class="table-card animate__animated animate__fadeInUp">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Étudiant</th>
+              <th>Matière</th>
+              <th>Note</th>
+              <th>Semestre</th>
+              <th>Mention</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (note of filteredNotes(); track note.id) {
+              <tr class="animate__animated animate__fadeIn">
+                <td>{{ note.etudiant }}</td>
+                <td>{{ note.matiere }}</td>
+                <td>
+                  <span class="note-value" [class.good]="note.note >= 10" [class.bad]="note.note < 10">
+                    {{ note.note }}/20
+                  </span>
+                </td>
+                <td>{{ note.semestre }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getMention(note.note).classe">
+                    {{ getMention(note.note).label }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <button class="btn-edit" (click)="editNote(note)">✏️</button>
+                  <button class="btn-delete" (click)="deleteNote(note.id)">🗑️</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>

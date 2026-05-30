@@ -36,6 +36,10 @@
               <input matInput [(ngModel)]="currentEtudiant.nom">
             </mat-form-field>
             <mat-form-field appearance="outline">
+              <mat-label>Matricule</mat-label>
+              <input matInput [(ngModel)]="currentEtudiant.matricule">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
               <mat-label>Email</mat-label>
               <input matInput [(ngModel)]="currentEtudiant.email">
             </mat-form-field>
@@ -69,6 +73,7 @@
           <thead>
             <tr>
               <th>Nom</th>
+              <th>Matricule</th>
               <th>Email</th>
               <th>Filière</th>
               <th>Niveau</th>
@@ -80,6 +85,7 @@
             @for (etudiant of filteredEtudiants(); track etudiant.id) {
               <tr class="animate__animated animate__fadeIn">
                 <td>{{ etudiant.nom }}</td>
+                <td>{{ etudiant.matricule }}</td>
                 <td>{{ etudiant.email }}</td>
                 <td>{{ etudiant.filiere }}</td>
                 <td>{{ etudiant.niveau }}</td>
