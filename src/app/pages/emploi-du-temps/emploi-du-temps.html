@@ -1,1 +1,102 @@
-<p>emploi-du-temps works!</p>
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+    
+    <div class="top-navbar">
+      <h2>Emploi du Temps</h2>
+      <div class="navbar-right">
+        <span class="welcome">Bienvenue, Admin 👋</span>
+        <div class="avatar">A</div>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <div class="actions-bar animate__animated animate__fadeInDown">
+        <div class="semestre-selector">
+          <button [class.active]="semestreActif === 'Semestre 1'" (click)="semestreActif = 'Semestre 1'">Semestre 1</button>
+          <button [class.active]="semestreActif === 'Semestre 2'" (click)="semestreActif = 'Semestre 2'">Semestre 2</button>
+        </div>
+        <button class="btn-add" (click)="openForm()">
+          + Ajouter un cours
+        </button>
+      </div>
+
+      @if (showForm) {
+        <div class="form-card animate__animated animate__fadeInDown">
+          <h3>Ajouter un cours à l'emploi du temps</h3>
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Cours</mat-label>
+              <mat-select [(ngModel)]="currentSlot.cours">
+                @for (cours of nomCours; track cours) {
+                  <mat-option [value]="cours">{{ cours }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Jour</mat-label>
+              <mat-select [(ngModel)]="currentSlot.jour">
+                @for (jour of jours; track jour) {
+                  <mat-option [value]="jour">{{ jour }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Créneau horaire</mat-label>
+              <mat-select [(ngModel)]="currentSlot.heureDebut">
+                @for (heure of heures; track heure) {
+                  <mat-option [value]="heure">{{ heure }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Salle</mat-label>
+              <input matInput [(ngModel)]="currentSlot.salle">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Semestre</mat-label>
+              <mat-select [(ngModel)]="currentSlot.semestre">
+                <mat-option value="Semestre 1">Semestre 1</mat-option>
+                <mat-option value="Semestre 2">Semestre 2</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancel" (click)="closeForm()">Annuler</button>
+            <button class="btn-save" (click)="saveSlot()">Enregistrer</button>
+          </div>
+        </div>
+      }
+
+      <!-- Grille emploi du temps -->
+      <div class="emploi-grid animate__animated animate__fadeInUp">
+        <div class="grid-header">
+          <div class="heure-col">Heures</div>
+          @for (jour of jours; track jour) {
+            <div class="jour-col">{{ jour }}</div>
+          }
+        </div>
+
+        @for (heure of heures; track heure) {
+          <div class="grid-row">
+            <div class="heure-cell">{{ heure }}</div>
+            @for (jour of jours; track jour) {
+              <div class="slot-cell">
+                @for (slot of getSlots(jour, heure); track slot.id) {
+                  <div class="slot-item" [style.background]="getColor(slot.cours)">
+                    <span class="slot-cours">{{ slot.cours }}</span>
+                    <span class="slot-salle">{{ slot.salle }}</span>
+                    <button class="slot-delete" (click)="deleteSlot(slot.id)">×</button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+  </div>
+</div>
