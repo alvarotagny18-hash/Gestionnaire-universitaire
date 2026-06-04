@@ -4,6 +4,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Sidebar } from '../../shared/sidebar/sidebar';
+import { Navbar } from '../../shared/navbar/navbar';
 
 interface Professeur {
   id: number;
@@ -20,7 +21,8 @@ interface Professeur {
     FormsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule
+    MatSelectModule,
+    Navbar
   ],
   templateUrl: './professeurs.html',
   styleUrl: './professeurs.scss',

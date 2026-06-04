@@ -5,6 +5,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { DataService, CoursItem } from '../../services/data';
+import { Navbar } from '../../shared/navbar/navbar';
 
 @Component({
   selector: 'app-cours',
@@ -13,7 +14,8 @@ import { DataService, CoursItem } from '../../services/data';
     FormsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule
+    MatSelectModule,
+    Navbar
   ],
   templateUrl: './cours.html',
   styleUrl: './cours.scss',

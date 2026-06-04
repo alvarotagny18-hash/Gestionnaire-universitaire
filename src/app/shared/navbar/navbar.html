@@ -1,1 +1,7 @@
-<p>navbar works!</p>
+<div class="top-navbar">
+  <ng-content></ng-content>
+  <div class="navbar-right">
+    <span class="welcome">Bienvenue, {{ nomAdmin }} 👋</span>
+    <div class="avatar">{{ initialeAdmin }}</div>
+  </div>
+</div>

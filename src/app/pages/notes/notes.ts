@@ -6,6 +6,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { NgClass } from '@angular/common';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { DataService, NoteItem } from '../../services/data';
+import { Navbar } from '../../shared/navbar/navbar';
 
 @Component({
   selector: 'app-notes',
@@ -15,7 +16,8 @@ import { DataService, NoteItem } from '../../services/data';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    NgClass
+    NgClass,
+    Navbar
   ],
   templateUrl: './notes.html',
   styleUrl: './notes.scss',

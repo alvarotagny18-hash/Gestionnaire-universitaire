@@ -1,0 +1,127 @@
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+    
+    <app-navbar>
+      <h2>Bulletin de Notes</h2>
+    </app-navbar>
+
+    <div class="page-body">
+
+      <!-- Sélection étudiant -->
+      <div class="selection-card animate__animated animate__fadeInDown">
+        <h3>Sélectionner un étudiant</h3>
+        <div class="selection-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Étudiant</mat-label>
+            <mat-select [(ngModel)]="etudiantSelectionne" (ngModelChange)="chargerBulletin()">
+              @for (etudiant of etudiants; track etudiant.id) {
+                <mat-option [value]="etudiant">{{ etudiant.nom }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Semestre</mat-label>
+            <mat-select [(ngModel)]="semestreSelectionne" (ngModelChange)="chargerBulletin()">
+              <mat-option value="Semestre 1">Semestre 1</mat-option>
+              <mat-option value="Semestre 2">Semestre 2</mat-option>
+              <mat-option value="Tous">Tous les semestres</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Bulletin -->
+      @if (etudiantSelectionne) {
+        <div class="bulletin-card animate__animated animate__fadeInUp">
+          
+          <!-- En-tête bulletin -->
+          <div class="bulletin-header">
+            <div class="bulletin-logo">🎓</div>
+            <div class="bulletin-title">
+              <h2>UNIVERSITÉ DE YAOUNDÉ 1</h2>
+              <p>Bulletin de Notes — {{ semestreSelectionne }}</p>
+            </div>
+          </div>
+
+          <!-- Infos étudiant -->
+          <div class="etudiant-info">
+            <div class="info-item">
+              <span class="label">Nom :</span>
+              <span class="value">{{ etudiantSelectionne.nom }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Matricule :</span>
+              <span class="value">{{ etudiantSelectionne.matricule || 'N/A' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Filière :</span>
+              <span class="value">{{ etudiantSelectionne.filiere }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Niveau :</span>
+              <span class="value">{{ etudiantSelectionne.niveau }}</span>
+            </div>
+          </div>
+
+          <!-- Tableau des notes -->
+          @if (notesBulletin.length === 0) {
+            <p class="no-notes">Aucune note disponible pour cet étudiant.</p>
+          } @else {
+            <table class="bulletin-table">
+              <thead>
+                <tr>
+                  <th>Matière</th>
+                  <th>Semestre</th>
+                  <th>Note /20</th>
+                  <th>Mention</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (note of notesBulletin; track note.id) {
+                  <tr>
+                    <td>{{ note.matiere }}</td>
+                    <td>{{ note.semestre }}</td>
+                    <td>
+                      <span class="note-value" [class.good]="note.note >= 10" [class.bad]="note.note < 10">
+                        {{ note.note }}/20
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge" [ngClass]="getMention(note.note).classe">
+                        {{ getMention(note.note).label }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="moyenne-row">
+                  <td colspan="2"><strong>Moyenne Générale</strong></td>
+                  <td>
+                    <span class="note-value" [class.good]="getMoyenne() >= 10" [class.bad]="getMoyenne() < 10">
+                      {{ getMoyenne() }}/20
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="getMention(getMoyenne()).classe">
+                      {{ getMention(getMoyenne()).label }}
+                    </span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <!-- Résultat final -->
+            <div class="resultat" [class.admis]="getMoyenne() >= 10" [class.recale]="getMoyenne() < 10">
+              {{ getMoyenne() >= 10 ? '✅ ADMIS(E)' : '❌ AJOURNÉ(E)' }}
+            </div>
+          }
+
+        </div>
+      }
+
+    </div>
+  </div>
+</div>

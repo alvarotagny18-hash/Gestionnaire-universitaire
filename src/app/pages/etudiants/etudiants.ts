@@ -6,6 +6,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { DataService, Etudiant } from '../../services/data';
+import { Navbar } from '../../shared/navbar/navbar';
 
 @Component({
   selector: 'app-etudiants',
@@ -15,7 +16,8 @@ import { DataService, Etudiant } from '../../services/data';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatIconModule
+    MatIconModule,
+    Navbar
   ],
   templateUrl: './etudiants.html',
   styleUrl: './etudiants.scss',

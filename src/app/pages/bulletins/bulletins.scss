@@ -1,0 +1,246 @@
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.main-content {
+  margin-left: 250px;
+  flex: 1;
+  min-width: 0;
+  width: calc(100% - 250px);
+  transition: margin-left 0.3s ease;
+
+  @media (max-width: 768px) {
+    margin-left: 60px;
+    width: calc(100% - 60px);
+  }
+}
+
+.top-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 30px;
+  background: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a237e;
+  }
+
+  .navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    .welcome {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a237e, #7c4dff);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  }
+}
+
+.page-body {
+  padding: 30px;
+
+  @media (max-width: 768px) {
+    padding: 15px;
+  }
+}
+
+.selection-card {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+
+  h3 {
+    margin: 0 0 20px;
+    color: #1a237e;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .selection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+
+    mat-form-field {
+      width: 100%;
+    }
+  }
+}
+
+.bulletin-card {
+  background: white;
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.bulletin-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #1a237e;
+  margin-bottom: 20px;
+
+  .bulletin-logo {
+    font-size: 50px;
+  }
+
+  .bulletin-title {
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #1a237e;
+      text-transform: uppercase;
+    }
+
+    p {
+      margin: 5px 0 0;
+      color: #666;
+      font-size: 14px;
+    }
+  }
+}
+
+.etudiant-info {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 25px;
+  padding: 15px;
+  background: #f5f7fa;
+  border-radius: 10px;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+
+  .info-item {
+    display: flex;
+    gap: 8px;
+
+    .label {
+      font-weight: 700;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .value {
+      color: #333;
+      font-size: 14px;
+    }
+  }
+}
+
+.no-notes {
+  text-align: center;
+  color: #888;
+  padding: 30px;
+  font-size: 15px;
+}
+
+.bulletin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+
+  th {
+    text-align: left;
+    padding: 12px 15px;
+    background: #1a237e;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+    color: #333;
+  }
+
+  tr:hover td {
+    background: #f9f9ff;
+  }
+}
+
+.moyenne-row {
+  background: #f5f7fa;
+
+  td {
+    font-weight: 700 !important;
+    border-top: 2px solid #1a237e;
+  }
+}
+
+.note-value {
+  font-weight: 700;
+  font-size: 15px;
+
+  &.good { color: #43a047; }
+  &.bad { color: #e53935; }
+}
+
+.badge {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.mention-tb { background: #e8f5e9; color: #1b5e20; }
+  &.mention-b { background: #e3f2fd; color: #0d47a1; }
+  &.mention-ab { background: #e8eaf6; color: #283593; }
+  &.mention-p { background: #fff8e1; color: #f57f17; }
+  &.mention-i { background: #ffebee; color: #b71c1c; }
+}
+
+.resultat {
+  text-align: center;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  margin-top: 10px;
+
+  &.admis {
+    background: #e8f5e9;
+    color: #1b5e20;
+  }
+
+  &.recale {
+    background: #ffebee;
+    color: #b71c1c;
+  }
+}

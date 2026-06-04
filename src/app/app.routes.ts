@@ -7,6 +7,7 @@ import { Cours } from './pages/cours/cours';
 import { Notes } from './pages/notes/notes';
 import { EmploiDuTemps } from './pages/emploi-du-temps/emploi-du-temps';
 import { authGuard } from './guards/auth-guard';
+import { Bulletins } from './pages/bulletins/bulletins';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -17,5 +18,6 @@ export const routes: Routes = [
   { path: 'cours', component: Cours, canActivate: [authGuard] },
   { path: 'notes', component: Notes, canActivate: [authGuard] },
   { path: 'emploi-du-temps', component: EmploiDuTemps, canActivate: [authGuard] },
+  { path: 'bulletins', component: Bulletins, canActivate: [authGuard] },
   { path: '**', redirectTo: 'login' }
 ];

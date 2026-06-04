@@ -1,13 +1,17 @@
+import { AuthService } from './../../services/auth';
 import { Component, OnInit } from '@angular/core';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { MatIconModule } from '@angular/material/icon';
 import { DataService } from '../../services/data';
+import { Navbar } from '../../shared/navbar/navbar';
+
 
 @Component({
   selector: 'app-dashboard',
   imports: [
     Sidebar,
-    MatIconModule
+    MatIconModule,
+    Navbar
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
@@ -20,8 +24,10 @@ export class Dashboard implements OnInit {
   nbCours = 0;
   tauxReussite = 0;
   derniersEtudiants: any[] = [];
+  nomAdmin = 'Admin';
+  initialeAdmin = 'A';
 
-  constructor(private dataService: DataService) {}
+  constructor(private dataService: DataService, private authService: AuthService) {}
 
   ngOnInit() {
     this.nbEtudiants = this.dataService.etudiants.length;
@@ -29,6 +35,9 @@ export class Dashboard implements OnInit {
     this.nbCours = this.dataService.coursList.length;
     this.calculerTauxReussite();
     this.derniersEtudiants = this.dataService.etudiants.slice(-4).reverse();
+    const user = this.authService.getCurrentUser();
+    this.nomAdmin = user ? user.nom : 'Admin';
+    this.initialeAdmin = this.nomAdmin.charAt(0).toUpperCase();
   }
 
   calculerTauxReussite() {

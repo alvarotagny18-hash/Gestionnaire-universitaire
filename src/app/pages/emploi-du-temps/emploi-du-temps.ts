@@ -5,6 +5,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Sidebar } from '../../shared/sidebar/sidebar';
 import { DataService } from '../../services/data';
+import { Navbar } from '../../shared/navbar/navbar';
 
 interface SlotItem {
   id: number;
@@ -23,7 +24,8 @@ interface SlotItem {
     FormsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule
+    MatSelectModule,
+    Navbar
   ],
   templateUrl: './emploi-du-temps.html',
   styleUrl: './emploi-du-temps.scss',
