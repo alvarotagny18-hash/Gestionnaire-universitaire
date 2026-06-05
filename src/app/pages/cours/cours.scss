@@ -10,53 +10,11 @@
   transition: margin-left 0.3s ease;
 }
 
-.top-navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 30px;
-  background: white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-
-  h2 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
-    color: #1a237e;
-  }
-
-  .navbar-right {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-
-    .welcome {
-      color: #666;
-      font-size: 14px;
-    }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #1a237e, #7c4dff);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      cursor: pointer;
-    }
-  }
-}
-
 .page-body {
   padding: 30px;
 }
 
+// ─── Barre actions ─────────────────────────────────────────────────────────
 .actions-bar {
   display: flex;
   justify-content: space-between;
@@ -73,9 +31,7 @@
     outline: none;
     transition: border 0.3s;
 
-    &:focus {
-      border-color: #7c4dff;
-    }
+    &:focus { border-color: #7c4dff; }
   }
 
   .btn-add {
@@ -97,6 +53,7 @@
   }
 }
 
+// ─── Formulaire ────────────────────────────────────────────────────────────
 .form-card {
   background: white;
   border-radius: 15px;
@@ -117,9 +74,7 @@
     gap: 15px;
     margin-bottom: 20px;
 
-    mat-form-field {
-      width: 100%;
-    }
+    mat-form-field { width: 100%; }
   }
 
   .form-actions {
@@ -136,9 +91,7 @@
       font-size: 14px;
       transition: background 0.3s;
 
-      &:hover {
-        background: #e0e0e0;
-      }
+      &:hover { background: #e0e0e0; }
     }
 
     .btn-save {
@@ -160,11 +113,93 @@
   }
 }
 
+// ─── État vide ─────────────────────────────────────────────────────────────
+.empty-page {
+  text-align: center;
+  padding: 60px 20px;
+  color: #aaa;
+
+  .empty-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 15px;
+  }
+
+  p { font-size: 15px; }
+}
+
+// ─── Section filière ───────────────────────────────────────────────────────
+.filiere-section {
+  margin-bottom: 35px;
+}
+
+.filiere-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  padding: 15px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border-left: 5px solid #1a237e;
+
+  .filiere-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .filiere-icon { font-size: 22px; }
+
+    h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a237e;
+    }
+  }
+
+  .filiere-stats {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+.stat-pill {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #e8eaf6;
+  color: #1a237e;
+
+  &.credits {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+}
+
+// ─── Block semestre ────────────────────────────────────────────────────────
+.semestre-block {
+  margin-bottom: 20px;
+  padding-left: 15px;
+}
+
+.semestre-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #7c4dff;
+  margin-bottom: 10px;
+  padding-left: 5px;
+}
+
+// ─── Tableau ───────────────────────────────────────────────────────────────
 .table-card {
   background: white;
-  border-radius: 15px;
-  padding: 25px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
 }
 
 .data-table {
@@ -176,25 +211,25 @@
     padding: 12px 15px;
     background: #f5f7fa;
     color: #666;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
   }
 
   td {
-    padding: 15px;
+    padding: 14px 15px;
     border-bottom: 1px solid #f0f0f0;
     color: #333;
     font-size: 14px;
   }
 
-  tr:last-child td {
-    border-bottom: none;
-  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f9f9ff; }
+}
 
-  tr:hover td {
-    background: #f9f9ff;
-  }
+.intitule-cell {
+  font-weight: 600;
+  color: #1a237e;
 }
 
 .badge-credits {
@@ -219,8 +254,6 @@
     border-radius: 5px;
     transition: background 0.3s;
 
-    &:hover {
-      background: #f0f0f0;
-    }
+    &:hover { background: #f0f0f0; }
   }
 }

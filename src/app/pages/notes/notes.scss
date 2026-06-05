@@ -10,49 +10,6 @@
   transition: margin-left 0.3s ease;
 }
 
-.top-navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 30px;
-  background: white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-
-  h2 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
-    color: #1a237e;
-  }
-
-  .navbar-right {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-
-    .welcome {
-      color: #666;
-      font-size: 14px;
-    }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #1a237e, #7c4dff);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      cursor: pointer;
-    }
-  }
-}
-
 .page-body {
   padding: 30px;
 }
@@ -74,9 +31,7 @@
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   transition: transform 0.3s ease;
 
-  &:hover {
-    transform: translateY(-5px);
-  }
+  &:hover { transform: translateY(-5px); }
 
   .stat-icon {
     width: 50px;
@@ -100,7 +55,6 @@
       font-weight: 800;
       color: #1a237e;
     }
-
     p {
       margin: 5px 0 0;
       color: #888;
@@ -125,30 +79,157 @@
     outline: none;
     transition: border 0.3s;
 
-    &:focus {
-      border-color: #7c4dff;
-    }
+    &:focus { border-color: #7c4dff; }
   }
+}
 
-  .btn-add {
-    padding: 12px 25px;
-    background: linear-gradient(135deg, #1a237e, #7c4dff);
+.btn-add {
+  padding: 12px 25px;
+  background: linear-gradient(135deg, #1a237e, #7c4dff);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.3s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(124, 77, 255, 0.4);
+  }
+}
+
+// ─── Tableau liste étudiants ───────────────────────────────────────────────
+.row-clickable {
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover td { background: #f0f0ff !important; }
+}
+
+.nom-etudiant {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #1a237e;
+}
+
+.avatar-initiale {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a237e, #7c4dff);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.btn-voir {
+  padding: 6px 14px;
+  background: #e8eaf6;
+  color: #1a237e;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #1a237e;
     color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.3s;
+  }
+}
 
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(124, 77, 255, 0.4);
+// ─── Fiche étudiant ────────────────────────────────────────────────────────
+.fiche-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: white;
+  border-radius: 15px;
+  padding: 20px 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  flex-wrap: wrap;
+
+  .fiche-resume {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+
+    .fiche-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a237e, #7c4dff);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a237e;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      color: #666;
+
+      .good { color: #43a047; font-weight: 700; }
+      .bad { color: #e53935; font-weight: 700; }
     }
   }
 }
 
+.btn-retour {
+  padding: 10px 18px;
+  background: #f5f7fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #444;
+  transition: all 0.2s;
+  white-space: nowrap;
+
+  &:hover {
+    background: #e8eaf6;
+    border-color: #7c4dff;
+    color: #1a237e;
+  }
+}
+
+.semestre-section {
+  margin-bottom: 25px;
+}
+
+.semestre-titre {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a237e;
+  margin: 0 0 12px;
+  padding-left: 5px;
+}
+
+// ─── Formulaire ────────────────────────────────────────────────────────────
 .form-card {
   background: white;
   border-radius: 15px;
@@ -169,9 +250,7 @@
     gap: 15px;
     margin-bottom: 20px;
 
-    mat-form-field {
-      width: 100%;
-    }
+    mat-form-field { width: 100%; }
   }
 
   .form-actions {
@@ -188,9 +267,7 @@
       font-size: 14px;
       transition: background 0.3s;
 
-      &:hover {
-        background: #e0e0e0;
-      }
+      &:hover { background: #e0e0e0; }
     }
 
     .btn-save {
@@ -212,6 +289,7 @@
   }
 }
 
+// ─── Tableau ───────────────────────────────────────────────────────────────
 .table-card {
   background: white;
   border-radius: 15px;
@@ -240,15 +318,18 @@
     font-size: 14px;
   }
 
-  tr:last-child td {
-    border-bottom: none;
-  }
-
-  tr:hover td {
-    background: #f9f9ff;
-  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f9f9ff; }
 }
 
+.empty-state {
+  text-align: center;
+  color: #aaa;
+  font-size: 14px;
+  padding: 30px !important;
+}
+
+// ─── Notes & badges ────────────────────────────────────────────────────────
 .note-value {
   font-weight: 700;
   font-size: 15px;
@@ -257,17 +338,29 @@
   &.bad { color: #e53935; }
 }
 
+.good { color: #43a047; }
+.bad { color: #e53935; }
+
 .badge {
   padding: 5px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
+  display: inline-block;
 
   &.mention-tb { background: #e8f5e9; color: #1b5e20; }
-  &.mention-b { background: #e3f2fd; color: #0d47a1; }
+  &.mention-b  { background: #e3f2fd; color: #0d47a1; }
   &.mention-ab { background: #e8eaf6; color: #283593; }
-  &.mention-p { background: #fff8e1; color: #f57f17; }
-  &.mention-i { background: #ffebee; color: #b71c1c; }
+  &.mention-p  { background: #fff8e1; color: #f57f17; }
+  &.mention-i  { background: #ffebee; color: #b71c1c; }
+
+  &.statut-admis  { background: #e8f5e9; color: #2e7d32; }
+  &.statut-recale { background: #ffebee; color: #c62828; }
+
+  &.grand {
+    font-size: 14px;
+    padding: 8px 18px;
+  }
 }
 
 .actions {
@@ -283,8 +376,6 @@
     border-radius: 5px;
     transition: background 0.3s;
 
-    &:hover {
-      background: #f0f0f0;
-    }
+    &:hover { background: #f0f0f0; }
   }
 }

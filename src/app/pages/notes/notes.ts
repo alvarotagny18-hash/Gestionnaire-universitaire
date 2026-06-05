@@ -28,6 +28,9 @@ export class Notes implements OnInit {
   isEditing = false;
   notesList: NoteItem[] = [];
 
+  // Vue détaillée
+  selectedEtudiant: string | null = null;
+
   constructor(public dataService: DataService) {}
 
   ngOnInit() {
@@ -43,22 +46,17 @@ export class Notes implements OnInit {
     return { id: 0, etudiant: '', matiere: '', note: 0, semestre: 'Semestre 1' };
   }
 
-  filteredNotes() {
-    if (!this.searchText) return this.notesList;
-    return this.notesList.filter(n =>
-      n.etudiant.toLowerCase().includes(this.searchText.toLowerCase()) ||
-      n.matiere.toLowerCase().includes(this.searchText.toLowerCase())
+  // ─── Liste des étudiants uniques (depuis les notes) ───────────────────────
+  getEtudiantsAvecNotes(): string[] {
+    const noms = this.notesList.map(n => n.etudiant);
+    const unique = [...new Set(noms)];
+    if (!this.searchText) return unique;
+    return unique.filter(nom =>
+      nom.toLowerCase().includes(this.searchText.toLowerCase())
     );
   }
 
-  getMention(note: number): { label: string, classe: string } {
-    if (note >= 16) return { label: 'Très Bien', classe: 'mention-tb' };
-    if (note >= 14) return { label: 'Bien', classe: 'mention-b' };
-    if (note >= 12) return { label: 'Assez Bien', classe: 'mention-ab' };
-    if (note >= 10) return { label: 'Passable', classe: 'mention-p' };
-    return { label: 'Insuffisant', classe: 'mention-i' };
-  }
-
+  // ─── Stats globales ────────────────────────────────────────────────────────
   getMoyenneGenerale(): string {
     if (this.notesList.length === 0) return '0.00';
     const total = this.notesList.reduce((sum, n) => sum + n.note, 0);
@@ -66,11 +64,13 @@ export class Notes implements OnInit {
   }
 
   getNbAdmis(): number {
-    return this.notesList.filter(n => n.note >= 10).length;
+    const etudiants = this.getEtudiantsAvecNotes();
+    return etudiants.filter(nom => this.isEtudiantAdmis(nom)).length;
   }
 
   getNbRecales(): number {
-    return this.notesList.filter(n => n.note < 10).length;
+    const etudiants = this.getEtudiantsAvecNotes();
+    return etudiants.filter(nom => !this.isEtudiantAdmis(nom)).length;
   }
 
   getMeilleureNote(): number {
@@ -78,10 +78,47 @@ export class Notes implements OnInit {
     return Math.max(...this.notesList.map(n => n.note));
   }
 
+  // ─── Logique par étudiant ──────────────────────────────────────────────────
+  getNotesEtudiant(nom: string): NoteItem[] {
+    return this.notesList.filter(n => n.etudiant === nom);
+  }
+
+  getMoyenneEtudiant(nom: string): string {
+    const notes = this.getNotesEtudiant(nom);
+    if (notes.length === 0) return '0.00';
+    const total = notes.reduce((sum, n) => sum + n.note, 0);
+    return (total / notes.length).toFixed(2);
+  }
+
+  isEtudiantAdmis(nom: string): boolean {
+    const notes = this.getNotesEtudiant(nom);
+    if (notes.length === 0) return false;
+    return notes.every(n => n.note >= 10);
+  }
+
+  getNbMatiereNonValidees(nom: string): number {
+    return this.getNotesEtudiant(nom).filter(n => n.note < 10).length;
+  }
+
+  // ─── Navigation ───────────────────────────────────────────────────────────
+  openFiche(nom: string) {
+    this.selectedEtudiant = nom;
+    this.showForm = false;
+  }
+
+  closeFiche() {
+    this.selectedEtudiant = null;
+    this.showForm = false;
+  }
+
+  // ─── Formulaire ───────────────────────────────────────────────────────────
   openForm() {
     this.showForm = true;
     this.isEditing = false;
     this.currentNote = this.emptyNote();
+    if (this.selectedEtudiant) {
+      this.currentNote.etudiant = this.selectedEtudiant;
+    }
   }
 
   closeForm() {
@@ -109,5 +146,14 @@ export class Notes implements OnInit {
   deleteNote(id: number) {
     this.notesList = this.notesList.filter(n => n.id !== id);
     this.dataService.notesList = this.notesList;
+  }
+
+  // ─── Mention ──────────────────────────────────────────────────────────────
+  getMention(note: number): { label: string, classe: string } {
+    if (note >= 16) return { label: 'Très Bien', classe: 'mention-tb' };
+    if (note >= 14) return { label: 'Bien', classe: 'mention-b' };
+    if (note >= 12) return { label: 'Assez Bien', classe: 'mention-ab' };
+    if (note >= 10) return { label: 'Passable', classe: 'mention-p' };
+    return { label: 'Insuffisant', classe: 'mention-i' };
   }
 }

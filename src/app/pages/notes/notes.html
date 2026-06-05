@@ -2,135 +2,280 @@
   <app-sidebar></app-sidebar>
 
   <div class="main-content">
-    
+
     <app-navbar>
-      <h2>Gestion des Notes</h2>
+      <h2>{{ selectedEtudiant ? 'Fiche de ' + selectedEtudiant : 'Gestion des Notes' }}</h2>
     </app-navbar>
 
     <div class="page-body">
 
-      <!-- Cartes résumé -->
-      <div class="stats-grid animate__animated animate__fadeInDown">
-        <div class="stat-card">
-          <div class="stat-icon blue"><span>📊</span></div>
-          <div class="stat-info">
-            <h3>{{ getMoyenneGenerale() }}</h3>
-            <p>Moyenne générale</p>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon green"><span>✅</span></div>
-          <div class="stat-info">
-            <h3>{{ getNbAdmis() }}</h3>
-            <p>Admis</p>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon red"><span>❌</span></div>
-          <div class="stat-info">
-            <h3>{{ getNbRecales() }}</h3>
-            <p>Recalés</p>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon purple"><span>🏆</span></div>
-          <div class="stat-info">
-            <h3>{{ getMeilleureNote() }}/20</h3>
-            <p>Meilleure note</p>
-          </div>
-        </div>
-      </div>
+      <!-- ═══ VUE LISTE DES ÉTUDIANTS ═══ -->
+      @if (!selectedEtudiant) {
 
-      <div class="actions-bar animate__animated animate__fadeInDown">
-        <input
-          type="text"
-          placeholder="🔍 Rechercher un étudiant..."
-          class="search-input"
-          [(ngModel)]="searchText"
-        />
-        <button class="btn-add" (click)="openForm()">
-          + Ajouter une note
-        </button>
-      </div>
+        <!-- Cartes résumé -->
+        <div class="stats-grid animate__animated animate__fadeInDown">
+          <div class="stat-card">
+            <div class="stat-icon blue"><span>📊</span></div>
+            <div class="stat-info">
+              <h3>{{ getMoyenneGenerale() }}</h3>
+              <p>Moyenne générale</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><span>✅</span></div>
+            <div class="stat-info">
+              <h3>{{ getNbAdmis() }}</h3>
+              <p>Admis</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><span>❌</span></div>
+            <div class="stat-info">
+              <h3>{{ getNbRecales() }}</h3>
+              <p>Recalés</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><span>🏆</span></div>
+            <div class="stat-info">
+              <h3>{{ getMeilleureNote() }}/20</h3>
+              <p>Meilleure note</p>
+            </div>
+          </div>
+        </div>
 
-    @if (showForm) {
-  <div class="form-card animate__animated animate__fadeInDown">
-    <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} une note</h3>
-    <div class="form-grid">
-      <mat-form-field appearance="outline">
-        <mat-label>Étudiant</mat-label>
-        <mat-select [(ngModel)]="currentNote.etudiant">
-          @for (nom of nomEtudiants; track nom) {
-            <mat-option [value]="nom">{{ nom }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Matière</mat-label>
-        <mat-select [(ngModel)]="currentNote.matiere">
-          @for (cours of nomCours; track cours) {
-            <mat-option [value]="cours">{{ cours }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Note (/20)</mat-label>
-        <input matInput type="number" min="0" max="20" [(ngModel)]="currentNote.note">
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Semestre</mat-label>
-        <mat-select [(ngModel)]="currentNote.semestre">
-          <mat-option value="Semestre 1">Semestre 1</mat-option>
-          <mat-option value="Semestre 2">Semestre 2</mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-    <div class="form-actions">
-      <button class="btn-cancel" (click)="closeForm()">Annuler</button>
-      <button class="btn-save" (click)="saveNote()">
-        {{ isEditing ? 'Modifier' : 'Enregistrer' }}
-      </button>
-    </div>
-  </div>
-}
+        <!-- Barre de recherche + bouton -->
+        <div class="actions-bar animate__animated animate__fadeInDown">
+          <input
+            type="text"
+            placeholder="🔍 Rechercher un étudiant..."
+            class="search-input"
+            [(ngModel)]="searchText"
+          />
+          <button class="btn-add" (click)="openForm()">
+            + Ajouter une note
+          </button>
+        </div>
 
-      <div class="table-card animate__animated animate__fadeInUp">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Étudiant</th>
-              <th>Matière</th>
-              <th>Note</th>
-              <th>Semestre</th>
-              <th>Mention</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (note of filteredNotes(); track note.id) {
-              <tr class="animate__animated animate__fadeIn">
-                <td>{{ note.etudiant }}</td>
-                <td>{{ note.matiere }}</td>
-                <td>
-                  <span class="note-value" [class.good]="note.note >= 10" [class.bad]="note.note < 10">
-                    {{ note.note }}/20
-                  </span>
-                </td>
-                <td>{{ note.semestre }}</td>
-                <td>
-                  <span class="badge" [ngClass]="getMention(note.note).classe">
-                    {{ getMention(note.note).label }}
-                  </span>
-                </td>
-                <td class="actions">
-                  <button class="btn-edit" (click)="editNote(note)">✏️</button>
-                  <button class="btn-delete" (click)="deleteNote(note.id)">🗑️</button>
-                </td>
+        <!-- Formulaire ajout (depuis liste) -->
+        @if (showForm) {
+          <div class="form-card animate__animated animate__fadeInDown">
+            <h3>Ajouter une note</h3>
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Étudiant</mat-label>
+                <mat-select [(ngModel)]="currentNote.etudiant">
+                  @for (nom of nomEtudiants; track nom) {
+                    <mat-option [value]="nom">{{ nom }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Matière</mat-label>
+                <mat-select [(ngModel)]="currentNote.matiere">
+                  @for (cours of nomCours; track cours) {
+                    <mat-option [value]="cours">{{ cours }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Note (/20)</mat-label>
+                <input matInput type="number" min="0" max="20" [(ngModel)]="currentNote.note">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Semestre</mat-label>
+                <mat-select [(ngModel)]="currentNote.semestre">
+                  <mat-option value="Semestre 1">Semestre 1</mat-option>
+                  <mat-option value="Semestre 2">Semestre 2</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="form-actions">
+              <button class="btn-cancel" (click)="closeForm()">Annuler</button>
+              <button class="btn-save" (click)="saveNote()">Enregistrer</button>
+            </div>
+          </div>
+        }
+
+        <!-- Tableau liste étudiants -->
+        <div class="table-card animate__animated animate__fadeInUp">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Étudiant</th>
+                <th>Nb matières</th>
+                <th>Moyenne</th>
+                <th>Non validées</th>
+                <th>Statut</th>
+                <th>Actions</th>
               </tr>
+            </thead>
+            <tbody>
+              @for (nom of getEtudiantsAvecNotes(); track nom) {
+                <tr class="animate__animated animate__fadeIn row-clickable" (click)="openFiche(nom)">
+                  <td class="nom-etudiant">
+                    <span class="avatar-initiale">{{ nom.charAt(0) }}</span>
+                    {{ nom }}
+                  </td>
+                  <td>{{ getNotesEtudiant(nom).length }}</td>
+                  <td>
+                    <span class="note-value"
+                      [class.good]="+(getMoyenneEtudiant(nom)) >= 10"
+                      [class.bad]="+(getMoyenneEtudiant(nom)) < 10">
+                      {{ getMoyenneEtudiant(nom) }}/20
+                    </span>
+                  </td>
+                  <td>
+                    @if (getNbMatiereNonValidees(nom) > 0) {
+                      <span class="badge mention-i">{{ getNbMatiereNonValidees(nom) }} matière(s)</span>
+                    } @else {
+                      <span class="badge mention-tb">Aucune</span>
+                    }
+                  </td>
+                  <td>
+                    @if (isEtudiantAdmis(nom)) {
+                      <span class="badge statut-admis">✅ Admis</span>
+                    } @else {
+                      <span class="badge statut-recale">❌ Recalé</span>
+                    }
+                  </td>
+                  <td class="actions" (click)="$event.stopPropagation()">
+                    <button class="btn-voir" (click)="openFiche(nom)">👁️ Voir</button>
+                  </td>
+                </tr>
+              }
+              @if (getEtudiantsAvecNotes().length === 0) {
+                <tr>
+                  <td colspan="6" class="empty-state">Aucun étudiant trouvé</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      }
+
+      <!-- ═══ VUE FICHE ÉTUDIANT ═══ -->
+      @if (selectedEtudiant) {
+
+        <!-- Bouton retour + infos étudiant -->
+        <div class="fiche-header animate__animated animate__fadeInDown">
+          <button class="btn-retour" (click)="closeFiche()">← Retour</button>
+          <div class="fiche-resume">
+            <div class="fiche-avatar">{{ selectedEtudiant.charAt(0) }}</div>
+            <div>
+              <h3>{{ selectedEtudiant }}</h3>
+              <p>Moyenne : <strong
+                [class.good]="+(getMoyenneEtudiant(selectedEtudiant)) >= 10"
+                [class.bad]="+(getMoyenneEtudiant(selectedEtudiant)) < 10">
+                {{ getMoyenneEtudiant(selectedEtudiant) }}/20
+              </strong></p>
+            </div>
+            @if (isEtudiantAdmis(selectedEtudiant)) {
+              <span class="badge statut-admis grand">✅ Admis — Passe en année supérieure</span>
+            } @else {
+              <span class="badge statut-recale grand">❌ Recalé — Reprend l'année scolaire</span>
             }
-          </tbody>
-        </table>
-      </div>
+          </div>
+          <button class="btn-add" (click)="openForm()">+ Ajouter une note</button>
+        </div>
+
+        <!-- Formulaire modifier/ajouter dans la fiche -->
+        @if (showForm) {
+          <div class="form-card animate__animated animate__fadeInDown">
+            <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} une note</h3>
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Étudiant</mat-label>
+                <mat-select [(ngModel)]="currentNote.etudiant">
+                  @for (nom of nomEtudiants; track nom) {
+                    <mat-option [value]="nom">{{ nom }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Matière</mat-label>
+                <mat-select [(ngModel)]="currentNote.matiere">
+                  @for (cours of nomCours; track cours) {
+                    <mat-option [value]="cours">{{ cours }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Note (/20)</mat-label>
+                <input matInput type="number" min="0" max="20" [(ngModel)]="currentNote.note">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Semestre</mat-label>
+                <mat-select [(ngModel)]="currentNote.semestre">
+                  <mat-option value="Semestre 1">Semestre 1</mat-option>
+                  <mat-option value="Semestre 2">Semestre 2</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="form-actions">
+              <button class="btn-cancel" (click)="closeForm()">Annuler</button>
+              <button class="btn-save" (click)="saveNote()">
+                {{ isEditing ? 'Modifier' : 'Enregistrer' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Tableau des notes par semestre -->
+        @for (semestre of ['Semestre 1', 'Semestre 2']; track semestre) {
+          @let notesS = getNotesEtudiant(selectedEtudiant).filter(n => n.semestre === semestre);
+          @if (notesS.length > 0) {
+            <div class="semestre-section animate__animated animate__fadeInUp">
+              <h4 class="semestre-titre">📅 {{ semestre }}</h4>
+              <div class="table-card">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Matière</th>
+                      <th>Note</th>
+                      <th>Mention</th>
+                      <th>Statut</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (note of notesS; track note.id) {
+                      <tr class="animate__animated animate__fadeIn">
+                        <td>{{ note.matiere }}</td>
+                        <td>
+                          <span class="note-value"
+                            [class.good]="note.note >= 10"
+                            [class.bad]="note.note < 10">
+                            {{ note.note }}/20
+                          </span>
+                        </td>
+                        <td>
+                          <span class="badge" [ngClass]="getMention(note.note).classe">
+                            {{ getMention(note.note).label }}
+                          </span>
+                        </td>
+                        <td>
+                          @if (note.note >= 10) {
+                            <span class="badge statut-admis">✅ Validée</span>
+                          } @else {
+                            <span class="badge statut-recale">❌ Non validée</span>
+                          }
+                        </td>
+                        <td class="actions">
+                          <button class="btn-edit" (click)="editNote(note)">✏️</button>
+                          <button class="btn-delete" (click)="deleteNote(note.id)">🗑️</button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        }
+
+      }
 
     </div>
   </div>

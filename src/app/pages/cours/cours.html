@@ -2,17 +2,17 @@
   <app-sidebar></app-sidebar>
 
   <div class="main-content">
-    
     <app-navbar>
       <h2>Gestion des Cours</h2>
     </app-navbar>
 
     <div class="page-body">
 
+      <!-- Barre actions -->
       <div class="actions-bar animate__animated animate__fadeInDown">
-        <input 
-          type="text" 
-          placeholder="🔍 Rechercher un cours..." 
+        <input
+          type="text"
+          placeholder="🔍 Rechercher un cours, professeur, filière..."
           class="search-input"
           [(ngModel)]="searchText"
         />
@@ -21,6 +21,7 @@
         </button>
       </div>
 
+      <!-- Formulaire -->
       @if (showForm) {
         <div class="form-card animate__animated animate__fadeInDown">
           <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} un cours</h3>
@@ -62,37 +63,69 @@
         </div>
       }
 
-      <div class="table-card animate__animated animate__fadeInUp">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Intitulé</th>
-              <th>Professeur</th>
-              <th>Filière</th>
-              <th>Crédits</th>
-              <th>Semestre</th>
-              <th>Volume</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (cours of filteredCours(); track cours.id) {
-              <tr class="animate__animated animate__fadeIn">
-                <td>{{ cours.intitule }}</td>
-                <td>{{ cours.professeur }}</td>
-                <td>{{ cours.filiere }}</td>
-                <td><span class="badge-credits">{{ cours.credits }} cr</span></td>
-                <td>{{ cours.semestre }}</td>
-                <td>{{ cours.volume }}h</td>
-                <td class="actions">
-                  <button class="btn-edit" (click)="editCours(cours)">✏️</button>
-                  <button class="btn-delete" (click)="deleteCours(cours.id)">🗑️</button>
-                </td>
-              </tr>
+      <!-- État vide -->
+      @if (getFilieres().length === 0) {
+        <div class="empty-page">
+          <span class="empty-icon">📚</span>
+          <p>Aucun cours trouvé. Ajoutez votre premier cours !</p>
+        </div>
+      }
+
+      <!-- Groupement par filière -->
+      @for (filiere of getFilieres(); track filiere) {
+        <div class="filiere-section animate__animated animate__fadeInUp">
+
+          <!-- En-tête filière -->
+          <div class="filiere-header">
+            <div class="filiere-title">
+              <span class="filiere-icon">🎓</span>
+              <h3>{{ filiere }}</h3>
+            </div>
+            <div class="filiere-stats">
+              <span class="stat-pill">{{ getNbCoursFiliere(filiere) }} cours</span>
+              <span class="stat-pill credits">{{ getTotalCreditsFiliere(filiere) }} crédits</span>
+            </div>
+          </div>
+
+          <!-- Groupement par semestre -->
+          @for (semestre of ['Semestre 1', 'Semestre 2']; track semestre) {
+            @let coursS = getCoursParFiliereSemestre(filiere, semestre);
+            @if (coursS.length > 0) {
+              <div class="semestre-block">
+                <div class="semestre-label">📅 {{ semestre }}</div>
+                <div class="table-card">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Intitulé</th>
+                        <th>Professeur</th>
+                        <th>Crédits</th>
+                        <th>Volume</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (cours of coursS; track cours.id) {
+                        <tr class="animate__animated animate__fadeIn">
+                          <td class="intitule-cell">{{ cours.intitule }}</td>
+                          <td>{{ cours.professeur }}</td>
+                          <td><span class="badge-credits">{{ cours.credits }} cr</span></td>
+                          <td>{{ cours.volume }}h</td>
+                          <td class="actions">
+                            <button class="btn-edit" (click)="editCours(cours)">✏️</button>
+                            <button class="btn-delete" (click)="deleteCours(cours.id)">🗑️</button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             }
-          </tbody>
-        </table>
-      </div>
+          }
+
+        </div>
+      }
 
     </div>
   </div>

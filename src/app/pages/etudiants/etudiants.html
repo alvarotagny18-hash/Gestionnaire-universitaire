@@ -2,18 +2,17 @@
   <app-sidebar></app-sidebar>
 
   <div class="main-content">
-    
     <app-navbar>
-      <h2> Gestion des Étudiants</h2>
+      <h2>Gestion des Étudiants</h2>
     </app-navbar>
 
     <div class="page-body">
 
-      <!-- Barre d'actions -->
+      <!-- Barre actions -->
       <div class="actions-bar animate__animated animate__fadeInDown">
-        <input 
-          type="text" 
-          placeholder="🔍 Rechercher un étudiant..." 
+        <input
+          type="text"
+          placeholder="🔍 Rechercher un étudiant, matricule, filière..."
           class="search-input"
           [(ngModel)]="searchText"
         />
@@ -22,7 +21,7 @@
         </button>
       </div>
 
-      <!-- Formulaire d'ajout/modification -->
+      <!-- Formulaire -->
       @if (showForm) {
         <div class="form-card animate__animated animate__fadeInDown">
           <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} un étudiant</h3>
@@ -63,42 +62,76 @@
         </div>
       }
 
-      <!-- Tableau des étudiants -->
-      <div class="table-card animate__animated animate__fadeInUp">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Nom</th>
-              <th>Matricule</th>
-              <th>Email</th>
-              <th>Filière</th>
-              <th>Niveau</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (etudiant of filteredEtudiants(); track etudiant.id) {
-              <tr class="animate__animated animate__fadeIn">
-                <td>{{ etudiant.nom }}</td>
-                <td>{{ etudiant.matricule }}</td>
-                <td>{{ etudiant.email }}</td>
-                <td>{{ etudiant.filiere }}</td>
-                <td>{{ etudiant.niveau }}</td>
-                <td>
-                  <span class="badge" [class.active]="etudiant.actif" [class.inactive]="!etudiant.actif">
-                    {{ etudiant.actif ? 'Actif' : 'Inactif' }}
-                  </span>
-                </td>
-                <td class="actions">
-                  <button class="btn-edit" (click)="editEtudiant(etudiant)">✏️</button>
-                  <button class="btn-delete" (click)="deleteEtudiant(etudiant.id)">🗑️</button>
-                </td>
-              </tr>
+      <!-- État vide -->
+      @if (getFilieres().length === 0) {
+        <div class="empty-page">
+          <span class="empty-icon">🎓</span>
+          <p>Aucun étudiant trouvé. Ajoutez votre premier étudiant !</p>
+        </div>
+      }
+
+      <!-- Groupement par filière -->
+      @for (filiere of getFilieres(); track filiere) {
+        <div class="filiere-section animate__animated animate__fadeInUp">
+
+          <!-- En-tête filière -->
+          <div class="filiere-header">
+            <div class="filiere-title">
+              <span class="filiere-icon">🏛️</span>
+              <h3>{{ filiere }}</h3>
+            </div>
+            <div class="filiere-stats">
+              <span class="stat-pill">{{ getNbEtudiantsFiliere(filiere) }} étudiants</span>
+              <span class="stat-pill actifs">{{ getNbActifsFiliere(filiere) }} actifs</span>
+            </div>
+          </div>
+
+          <!-- Groupement par niveau -->
+          @for (niveau of getNiveaux(filiere); track niveau) {
+            @let etudiantsN = getEtudiantsParFiliereNiveau(filiere, niveau);
+            @if (etudiantsN.length > 0) {
+              <div class="niveau-block">
+                <div class="niveau-label">📚 {{ niveau }} — {{ etudiantsN.length }} étudiant(s)</div>
+                <div class="table-card">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Nom</th>
+                        <th>Matricule</th>
+                        <th>Email</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (etudiant of etudiantsN; track etudiant.id) {
+                        <tr class="animate__animated animate__fadeIn">
+                          <td class="nom-cell">
+                            <span class="avatar-initiale">{{ etudiant.nom.charAt(0) }}</span>
+                            {{ etudiant.nom }}
+                          </td>
+                          <td class="matricule-cell">{{ etudiant.matricule }}</td>
+                          <td>{{ etudiant.email }}</td>
+                          <td>
+                            <span class="badge" [class.active]="etudiant.actif" [class.inactive]="!etudiant.actif">
+                              {{ etudiant.actif ? 'Actif' : 'Inactif' }}
+                            </span>
+                          </td>
+                          <td class="actions">
+                            <button class="btn-edit" (click)="editEtudiant(etudiant)">✏️</button>
+                            <button class="btn-delete" (click)="deleteEtudiant(etudiant.id)">🗑️</button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             }
-          </tbody>
-        </table>
-      </div>
+          }
+
+        </div>
+      }
 
     </div>
   </div>
