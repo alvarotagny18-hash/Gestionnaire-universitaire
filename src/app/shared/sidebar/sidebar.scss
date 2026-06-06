@@ -1,3 +1,45 @@
+// ─── Bouton hamburger (mobile uniquement) ─────────────────────────────────
+.hamburger-btn {
+  display: none;
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 200;
+  background: linear-gradient(135deg, #1a237e, #7c4dff);
+  border: none;
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
+  color: white;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s;
+
+  &:hover {
+    transform: scale(1.05);
+  }
+
+  @media (max-width: 768px) {
+    display: flex;
+  }
+}
+
+// ─── Overlay mobile ────────────────────────────────────────────────────────
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 150;
+
+  @media (max-width: 768px) {
+    display: block;
+  }
+}
+
+// ─── Sidebar principale ────────────────────────────────────────────────────
 .sidebar {
   width: 250px;
   height: 100vh;
@@ -8,27 +50,32 @@
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 100;
+  z-index: 160;
   box-shadow: 4px 0 15px rgba(0, 0, 0, 0.2);
 
+  // Collapsed (desktop)
   &.collapsed {
     width: 70px;
   }
 
-  @media (max-width: 768px) {
+  // Tablette → collapsed automatiquement
+  @media (max-width: 1024px) and (min-width: 769px) {
     width: 70px;
-
-    .logo-text,
-    span:not(.logo-icon) {
-      display: none;
-    }
   }
 
-  @media (max-width: 480px) {
-    width: 60px;
+  // Mobile → caché par défaut
+  @media (max-width: 768px) {
+    width: 260px;
+    transform: translateX(-100%);
+
+    // Ouvert sur mobile
+    &.mobile-open {
+      transform: translateX(0);
+    }
   }
 }
 
+// ─── Header ────────────────────────────────────────────────────────────────
 .sidebar-header {
   display: flex;
   align-items: center;
@@ -48,10 +95,6 @@
     flex: 1;
     white-space: nowrap;
     overflow: hidden;
-
-    @media (max-width: 768px) {
-      display: none;
-    }
   }
 
   .toggle-btn {
@@ -67,16 +110,18 @@
     color: white;
     transition: background 0.3s;
 
-    @media (max-width: 768px) {
-      display: none;
-    }
-
     &:hover {
       background: rgba(255, 255, 255, 0.2);
+    }
+
+    // Caché sur tablette et mobile (le toggle est géré autrement)
+    @media (max-width: 1024px) {
+      display: none;
     }
   }
 }
 
+// ─── Navigation ────────────────────────────────────────────────────────────
 .sidebar-nav {
   flex: 1;
   padding: 20px 10px;
@@ -104,10 +149,6 @@
   span {
     font-size: 14px;
     font-weight: 500;
-
-    @media (max-width: 768px) {
-      display: none;
-    }
   }
 
   &:hover {
@@ -132,6 +173,7 @@
   }
 }
 
+// ─── Footer ────────────────────────────────────────────────────────────────
 .sidebar-footer {
   padding: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);

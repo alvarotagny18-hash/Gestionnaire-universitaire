@@ -8,61 +8,40 @@
   margin-left: 250px;
   flex: 1;
   transition: margin-left 0.3s ease;
-}
+  min-width: 0;
 
-.top-navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 30px;
-  background: white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-
-  h2 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
-    color: #1a237e;
+  // Tablette → sidebar 70px
+  @media (max-width: 1024px) and (min-width: 769px) {
+    margin-left: 70px;
   }
 
-  .navbar-right {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-
-    .welcome {
-      color: #666;
-      font-size: 14px;
-    }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #1a237e, #7c4dff);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      cursor: pointer;
-    }
+  // Mobile → sidebar cachée
+  @media (max-width: 768px) {
+    margin-left: 0;
+    padding-top: 65px;
   }
 }
 
 .page-body {
   padding: 30px;
+
+  @media (max-width: 768px) {
+    padding: 15px;
+  }
 }
 
+// ─── Barre actions ─────────────────────────────────────────────────────────
 .actions-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 25px;
   gap: 15px;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
 
   .search-input {
     flex: 1;
@@ -73,9 +52,7 @@
     outline: none;
     transition: border 0.3s;
 
-    &:focus {
-      border-color: #7c4dff;
-    }
+    &:focus { border-color: #7c4dff; }
   }
 
   .btn-add {
@@ -90,6 +67,11 @@
     white-space: nowrap;
     transition: all 0.3s;
 
+    @media (max-width: 480px) {
+      width: 100%;
+      text-align: center;
+    }
+
     &:hover {
       transform: translateY(-2px);
       box-shadow: 0 8px 20px rgba(124, 77, 255, 0.4);
@@ -97,12 +79,17 @@
   }
 }
 
+// ─── Formulaire ────────────────────────────────────────────────────────────
 .form-card {
   background: white;
   border-radius: 15px;
   padding: 25px;
   margin-bottom: 25px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+
+  @media (max-width: 480px) {
+    padding: 15px;
+  }
 
   h3 {
     margin: 0 0 20px;
@@ -117,8 +104,10 @@
     gap: 15px;
     margin-bottom: 20px;
 
-    mat-form-field {
-      width: 100%;
+    mat-form-field { width: 100%; }
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
     }
   }
 
@@ -126,6 +115,10 @@
     display: flex;
     justify-content: flex-end;
     gap: 10px;
+
+    @media (max-width: 480px) {
+      flex-direction: column;
+    }
 
     .btn-cancel {
       padding: 10px 25px;
@@ -136,9 +129,7 @@
       font-size: 14px;
       transition: background 0.3s;
 
-      &:hover {
-        background: #e0e0e0;
-      }
+      &:hover { background: #e0e0e0; }
     }
 
     .btn-save {
@@ -160,11 +151,17 @@
   }
 }
 
+// ─── Tableau ───────────────────────────────────────────────────────────────
 .table-card {
   background: white;
   border-radius: 15px;
   padding: 25px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  overflow-x: auto;
+
+  @media (max-width: 480px) {
+    padding: 10px;
+  }
 }
 
 .data-table {
@@ -179,6 +176,11 @@
     font-size: 13px;
     font-weight: 600;
     text-transform: uppercase;
+
+    @media (max-width: 480px) {
+      padding: 10px 8px;
+      font-size: 11px;
+    }
   }
 
   td {
@@ -186,14 +188,27 @@
     border-bottom: 1px solid #f0f0f0;
     color: #333;
     font-size: 14px;
+
+    @media (max-width: 480px) {
+      padding: 10px 8px;
+      font-size: 12px;
+    }
   }
 
-  tr:last-child td {
-    border-bottom: none;
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f9f9ff; }
+
+  // Colonnes cachées sur mobile
+  .col-email {
+    @media (max-width: 600px) {
+      display: none;
+    }
   }
 
-  tr:hover td {
-    background: #f9f9ff;
+  .col-specialite {
+    @media (max-width: 480px) {
+      display: none;
+    }
   }
 }
 
@@ -219,8 +234,6 @@
     border-radius: 5px;
     transition: background 0.3s;
 
-    &:hover {
-      background: #f0f0f0;
-    }
+    &:hover { background: #f0f0f0; }
   }
 }

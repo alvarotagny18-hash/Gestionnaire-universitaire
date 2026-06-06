@@ -1,8 +1,21 @@
-<div class="sidebar" [class.collapsed]="isCollapsed">
-  
+<!-- Bouton hamburger (mobile uniquement) -->
+<button class="hamburger-btn" (click)="toggleSidebar()">
+  <mat-icon>menu</mat-icon>
+</button>
+
+<!-- Overlay sombre (mobile) -->
+@if (isMobileOpen) {
+  <div class="overlay" (click)="closeMobileMenu()"></div>
+}
+
+<!-- Sidebar -->
+<div class="sidebar"
+  [class.collapsed]="isCollapsed || isTablet"
+  [class.mobile-open]="isMobileOpen">
+
   <div class="sidebar-header">
     <span class="logo-icon">🎓</span>
-    @if (!isCollapsed) {
+    @if (!isCollapsed && !isTablet) {
       <span class="logo-text">UniGest</span>
     }
     <button class="toggle-btn" (click)="toggleSidebar()">
@@ -11,41 +24,40 @@
   </div>
 
   <nav class="sidebar-nav">
-    <a class="nav-item" routerLink="/dashboard" routerLinkActive="active">
+    <a class="nav-item" routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenu()">
       <mat-icon>dashboard</mat-icon>
-      @if (!isCollapsed) { <span>Dashboard</span> }
+      @if (!isCollapsed && !isTablet) { <span>Dashboard</span> }
     </a>
-    <a class="nav-item" routerLink="/etudiants" routerLinkActive="active">
+    <a class="nav-item" routerLink="/etudiants" routerLinkActive="active" (click)="closeMobileMenu()">
       <mat-icon>school</mat-icon>
-      @if (!isCollapsed) { <span>Étudiants</span> }
+      @if (!isCollapsed && !isTablet) { <span>Étudiants</span> }
     </a>
-    <a class="nav-item" routerLink="/professeurs" routerLinkActive="active">
+    <a class="nav-item" routerLink="/professeurs" routerLinkActive="active" (click)="closeMobileMenu()">
       <mat-icon>person</mat-icon>
-      @if (!isCollapsed) { <span>Professeurs</span> }
+      @if (!isCollapsed && !isTablet) { <span>Professeurs</span> }
     </a>
-    <a class="nav-item" routerLink="/cours" routerLinkActive="active">
+    <a class="nav-item" routerLink="/cours" routerLinkActive="active" (click)="closeMobileMenu()">
       <mat-icon>book</mat-icon>
-      @if (!isCollapsed) { <span>Cours</span> }
+      @if (!isCollapsed && !isTablet) { <span>Cours</span> }
     </a>
-    <a class="nav-item" routerLink="/notes" routerLinkActive="active">
+    <a class="nav-item" routerLink="/notes" routerLinkActive="active" (click)="closeMobileMenu()">
       <mat-icon>grade</mat-icon>
-      @if (!isCollapsed) { <span>Notes</span> }
+      @if (!isCollapsed && !isTablet) { <span>Notes</span> }
     </a>
-    <a class="nav-item" routerLink="/emploi-du-temps" routerLinkActive="active">
+    <a class="nav-item" routerLink="/emploi-du-temps" routerLinkActive="active" (click)="closeMobileMenu()">
       <mat-icon>calendar_month</mat-icon>
-      @if (!isCollapsed) { <span>Emploi du temps</span> }
+      @if (!isCollapsed && !isTablet) { <span>Emploi du temps</span> }
     </a>
-    <a class="nav-item" routerLink="/bulletins" routerLinkActive="active">
+    <a class="nav-item" routerLink="/bulletins" routerLinkActive="active" (click)="closeMobileMenu()">
       <mat-icon>description</mat-icon>
-      @if (!isCollapsed) { <span>Bulletins</span>}
+      @if (!isCollapsed && !isTablet) { <span>Bulletins</span> }
     </a>
   </nav>
 
   <div class="sidebar-footer">
-    <a class="nav-item logout" routerLink="/login">
+    <a class="nav-item logout" routerLink="/login" (click)="closeMobileMenu()">
       <mat-icon>logout</mat-icon>
-      @if (!isCollapsed) { <span>Déconnexion</span> }
+      @if (!isCollapsed && !isTablet) { <span>Déconnexion</span> }
     </a>
   </div>
-
 </div>
