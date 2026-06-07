@@ -10,6 +10,7 @@ import { Navbar } from '../../shared/navbar/navbar';
 interface SlotItem {
   id: number;
   cours: string;
+  type: string; // CM, TD, TP
   jour: string;
   heureDebut: string;
   heureFin: string;
@@ -37,11 +38,7 @@ export class EmploiDuTemps implements OnInit {
 
   jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
   heures = ['07:05 - 09:55', '10:05 - 12:55', '13:05 - 15:55', '16:05 - 18:55', '19:05 - 21:55'];
-
-  couleurs = [
-    '#e3f2fd', '#fce4ec', '#e8f5e9', '#fff3e0', '#f3e5f5',
-    '#e0f7fa', '#fff8e1', '#e8eaf6', '#f1f8e9', '#fbe9e7'
-  ];
+  typesSeance = ['CM', 'TD', 'TP'];
 
   currentSlot: SlotItem = this.emptySlot();
 
@@ -55,7 +52,7 @@ export class EmploiDuTemps implements OnInit {
   get nomCours() { return this.dataService.getNomCours(); }
 
   emptySlot(): SlotItem {
-    return { id: 0, cours: '', jour: 'Lundi', heureDebut: '07:05 - 09:55', heureFin: '', salle: '', semestre: 'Semestre 1' };
+    return { id: 0, cours: '', type: '', jour: '', heureDebut: '', heureFin: '', salle: '', semestre: '' };
   }
 
   getSlots(jour: string, heure: string): SlotItem[] {
@@ -66,9 +63,19 @@ export class EmploiDuTemps implements OnInit {
     );
   }
 
-  getColor(cours: string): string {
-    const index = this.nomCours.indexOf(cours) % this.couleurs.length;
-    return this.couleurs[index >= 0 ? index : 0];
+  // Couleur selon le type de séance
+  getColorByType(type: string): string {
+    if (type === 'CM') return '#e3f2fd'; // bleu clair
+    if (type === 'TD') return '#e8f5e9'; // vert clair
+    if (type === 'TP') return '#fff3e0'; // orange clair
+    return '#f5f5f5';
+  }
+
+  getBorderByType(type: string): string {
+    if (type === 'CM') return '#1a237e';
+    if (type === 'TD') return '#2e7d32';
+    if (type === 'TP') return '#e65100';
+    return '#7c4dff';
   }
 
   openForm() {

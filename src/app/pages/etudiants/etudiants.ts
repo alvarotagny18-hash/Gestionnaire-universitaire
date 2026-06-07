@@ -34,53 +34,77 @@ export class Etudiants {
   currentEtudiant: Etudiant = this.emptyEtudiant();
 
   emptyEtudiant(): Etudiant {
-    return { id: 0, nom: '', matricule: '', email: '', filiere: '', niveau: 'Licence 1', actif: true };
+    return { id: 0, nom: '', matricule: '', email: '', faculte: '', departement: '', niveau: '', actif: true };
   }
 
-  // ─── Filières uniques ──────────────────────────────────────────────────────
-  getFilieres(): string[] {
-    const liste = this.searchText ? this.filteredEtudiants() : this.etudiants;
-    const filieres = liste.map(e => e.filiere).filter(f => f);
-    return [...new Set(filieres)].sort();
+  // ─── Départements filtrés selon la faculté choisie ─────────────────────
+  get departementsDisponibles(): string[] {
+    return this.dataService.getDepartements(this.currentEtudiant.faculte);
   }
 
-  // ─── Niveaux uniques pour une filière ─────────────────────────────────────
-  getNiveaux(filiere: string): string[] {
+  onFaculteChange() {
+    this.currentEtudiant.departement = '';
+  }
+
+  // ─── Facultés uniques dans la liste ───────────────────────────────────
+  getFacultes(): string[] {
     const liste = this.searchText ? this.filteredEtudiants() : this.etudiants;
+    const facultes = liste.map(e => e.faculte).filter(f => f);
+    return [...new Set(facultes)].sort();
+  }
+
+  // ─── Départements uniques pour une faculté ─────────────────────────────
+  getDepartements(faculte: string): string[] {
+    const liste = this.searchText ? this.filteredEtudiants() : this.etudiants;
+    const deps = liste.filter(e => e.faculte === faculte).map(e => e.departement);
+    return [...new Set(deps)].sort();
+  }
+
+  // ─── Niveaux uniques pour une faculté + département ────────────────────
+  getNiveaux(faculte: string, departement: string): string[] {
     const ordre = ['Licence 1', 'Licence 2', 'Licence 3', 'Master 1', 'Master 2'];
-    const niveaux = liste
-      .filter(e => e.filiere === filiere)
-      .map(e => e.niveau);
-    const unique = [...new Set(niveaux)];
-    return unique.sort((a, b) => ordre.indexOf(a) - ordre.indexOf(b));
-  }
-
-  // ─── Étudiants par filière et niveau ──────────────────────────────────────
-  getEtudiantsParFiliereNiveau(filiere: string, niveau: string): Etudiant[] {
     const liste = this.searchText ? this.filteredEtudiants() : this.etudiants;
-    return liste.filter(e => e.filiere === filiere && e.niveau === niveau);
+    const niveaux = liste
+      .filter(e => e.faculte === faculte && e.departement === departement)
+      .map(e => e.niveau);
+    return [...new Set(niveaux)].sort((a, b) => ordre.indexOf(a) - ordre.indexOf(b));
   }
 
-  // ─── Stats par filière ─────────────────────────────────────────────────────
-  getNbEtudiantsFiliere(filiere: string): number {
-    return this.etudiants.filter(e => e.filiere === filiere).length;
+  // ─── Étudiants par faculté, département et niveau ──────────────────────
+  getEtudiantsGroupe(faculte: string, departement: string, niveau: string): Etudiant[] {
+    const liste = this.searchText ? this.filteredEtudiants() : this.etudiants;
+    return liste.filter(e =>
+      e.faculte === faculte &&
+      e.departement === departement &&
+      e.niveau === niveau
+    );
   }
 
-  getNbActifsFiliere(filiere: string): number {
-    return this.etudiants.filter(e => e.filiere === filiere && e.actif).length;
+  // ─── Stats ─────────────────────────────────────────────────────────────
+  getNbEtudiantsFaculte(faculte: string): number {
+    return this.etudiants.filter(e => e.faculte === faculte).length;
   }
 
-  // ─── Recherche ─────────────────────────────────────────────────────────────
+  getNbActifsFaculte(faculte: string): number {
+    return this.etudiants.filter(e => e.faculte === faculte && e.actif).length;
+  }
+
+  getNbEtudiantsDep(faculte: string, dep: string): number {
+    return this.etudiants.filter(e => e.faculte === faculte && e.departement === dep).length;
+  }
+
+  // ─── Recherche ─────────────────────────────────────────────────────────
   filteredEtudiants(): Etudiant[] {
     if (!this.searchText) return this.etudiants;
     return this.etudiants.filter(e =>
       e.nom.toLowerCase().includes(this.searchText.toLowerCase()) ||
-      e.filiere.toLowerCase().includes(this.searchText.toLowerCase()) ||
+      e.faculte.toLowerCase().includes(this.searchText.toLowerCase()) ||
+      e.departement.toLowerCase().includes(this.searchText.toLowerCase()) ||
       e.matricule.toLowerCase().includes(this.searchText.toLowerCase())
     );
   }
 
-  // ─── CRUD ──────────────────────────────────────────────────────────────────
+  // ─── CRUD ──────────────────────────────────────────────────────────────
   openForm() {
     this.showForm = true;
     this.isEditing = false;

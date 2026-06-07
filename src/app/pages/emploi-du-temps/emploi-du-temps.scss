@@ -245,23 +245,60 @@
   }
 }
 
+// ─── Légende ───────────────────────────────────────────────────────────────
+.legende {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+  padding: 10px 15px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  flex-wrap: wrap;
+
+  .legende-item {
+    font-size: 13px;
+    font-weight: 600;
+
+    &.cm { color: #1a237e; }
+    &.td { color: #2e7d32; }
+    &.tp { color: #e65100; }
+  }
+}
+
 // ─── Slot item ─────────────────────────────────────────────────────────────
 .slot-item {
   border-radius: 6px;
   padding: 5px 8px;
   display: flex;
   flex-direction: column;
-  position: relative;
   border-left: 3px solid #7c4dff;
+  gap: 2px;
+
+  .slot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+
+  .slot-type-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+
+    &.type-cm { background: #1a237e; color: white; }
+    &.type-td { background: #2e7d32; color: white; }
+    &.type-tp { background: #e65100; color: white; }
+  }
 
   .slot-cours {
     font-size: 11px;
     font-weight: 700;
     color: #1a237e;
 
-    @media (max-width: 768px) {
-      font-size: 10px;
-    }
+    @media (max-width: 768px) { font-size: 10px; }
   }
 
   .slot-salle {
@@ -270,9 +307,6 @@
   }
 
   .slot-delete {
-    position: absolute;
-    top: 2px;
-    right: 2px;
     background: none;
     border: none;
     color: #e53935;
@@ -282,4 +316,27 @@
     line-height: 1;
     padding: 0;
   }
+}
+
+// ─── Badges types séance (professeurs) ────────────────────────────────────
+.types-seance {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.badge-type {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+
+  &.badge-cm { background: #e3f2fd; color: #1a237e; }
+  &.badge-td { background: #e8f5e9; color: #2e7d32; }
+  &.badge-tp { background: #fff3e0; color: #e65100; }
+}
+
+.no-type {
+  color: #aaa;
+  font-size: 14px;
 }

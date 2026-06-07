@@ -2,7 +2,6 @@
   <app-sidebar></app-sidebar>
 
   <div class="main-content">
-    
     <app-navbar>
       <h2>Emploi de Temps</h2>
     </app-navbar>
@@ -14,20 +13,33 @@
           <button [class.active]="semestreActif === 'Semestre 1'" (click)="semestreActif = 'Semestre 1'">Semestre 1</button>
           <button [class.active]="semestreActif === 'Semestre 2'" (click)="semestreActif = 'Semestre 2'">Semestre 2</button>
         </div>
-        <button class="btn-add" (click)="openForm()">
-          + Ajouter un cours
-        </button>
+        <button class="btn-add" (click)="openForm()">+ Ajouter une séance</button>
+      </div>
+
+      <!-- Légende -->
+      <div class="legende">
+        <span class="legende-item cm">■ CM</span>
+        <span class="legende-item td">■ TD</span>
+        <span class="legende-item tp">■ TP</span>
       </div>
 
       @if (showForm) {
         <div class="form-card animate__animated animate__fadeInDown">
-          <h3>Ajouter un cours à l'emploi du temps</h3>
+          <h3>Ajouter une séance à l'emploi du temps</h3>
           <div class="form-grid">
             <mat-form-field appearance="outline">
               <mat-label>Cours</mat-label>
               <mat-select [(ngModel)]="currentSlot.cours">
                 @for (cours of nomCours; track cours) {
                   <mat-option [value]="cours">{{ cours }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Type de séance</mat-label>
+              <mat-select [(ngModel)]="currentSlot.type">
+                @for (type of typesSeance; track type) {
+                  <mat-option [value]="type">{{ type }}</mat-option>
                 }
               </mat-select>
             </mat-form-field>
@@ -74,17 +86,21 @@
             <div class="jour-col">{{ jour }}</div>
           }
         </div>
-
         @for (heure of heures; track heure) {
           <div class="grid-row">
             <div class="heure-cell">{{ heure }}</div>
             @for (jour of jours; track jour) {
               <div class="slot-cell">
                 @for (slot of getSlots(jour, heure); track slot.id) {
-                  <div class="slot-item" [style.background]="getColor(slot.cours)">
+                  <div class="slot-item"
+                    [style.background]="getColorByType(slot.type)"
+                    [style.border-left-color]="getBorderByType(slot.type)">
+                    <div class="slot-top">
+                      <span class="slot-type-badge" [class]="'type-' + slot.type.toLowerCase()">{{ slot.type }}</span>
+                      <button class="slot-delete" (click)="deleteSlot(slot.id)">×</button>
+                    </div>
                     <span class="slot-cours">{{ slot.cours }}</span>
                     <span class="slot-salle">{{ slot.salle }}</span>
-                    <button class="slot-delete" (click)="deleteSlot(slot.id)">×</button>
                   </div>
                 }
               </div>

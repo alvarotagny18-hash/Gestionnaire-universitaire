@@ -12,6 +12,7 @@ interface Professeur {
   email: string;
   specialite: string;
   grade: string;
+  typesSeance: string[]; // CM, TD, TP
 }
 
 @Component({
@@ -32,17 +33,19 @@ export class Professeurs {
   showForm = false;
   isEditing = false;
 
+  typesSeanceOptions = ['CM', 'TD', 'TP'];
+
   professeurs: Professeur[] = [
-    { id: 1, nom: 'Dr. Mbarga Paul', email: 'mbarga@uy1.cm', specialite: 'Algorithmique', grade: 'Maître de conférences' },
-    { id: 2, nom: 'Pr. Atangana Claire', email: 'atangana@uy1.cm', specialite: 'Mathématiques', grade: 'Professeur' },
-    { id: 3, nom: 'Dr. Biya Marc', email: 'biya@uy1.cm', specialite: 'Réseaux', grade: 'Assistant' },
-    { id: 4, nom: 'Dr. Nkoa Julie', email: 'nkoa@uy1.cm', specialite: 'Base de données', grade: 'Chargé de cours' },
+    { id: 1, nom: 'Dr. Mbarga Paul', email: 'mbarga@uy1.cm', specialite: 'Algorithmique', grade: 'Maître de conférences', typesSeance: [] },
+    { id: 2, nom: 'Pr. Atangana Claire', email: 'atangana@uy1.cm', specialite: 'Mathématiques', grade: 'Professeur', typesSeance: [] },
+    { id: 3, nom: 'Dr. Biya Marc', email: 'biya@uy1.cm', specialite: 'Réseaux', grade: 'Assistant', typesSeance: [] },
+    { id: 4, nom: 'Dr. Nkoa Julie', email: 'nkoa@uy1.cm', specialite: 'Base de données', grade: 'Chargé de cours', typesSeance: [] },
   ];
 
   currentProfesseur: Professeur = this.emptyProfesseur();
 
   emptyProfesseur(): Professeur {
-    return { id: 0, nom: '', email: '', specialite: '', grade: 'Assistant' };
+    return { id: 0, nom: '', email: '', specialite: '', grade: '', typesSeance: [] };
   }
 
   filteredProfesseurs() {
@@ -75,12 +78,19 @@ export class Professeurs {
   }
 
   editProfesseur(professeur: Professeur) {
-    this.currentProfesseur = { ...professeur };
+    this.currentProfesseur = { ...professeur, typesSeance: [...professeur.typesSeance] };
     this.isEditing = true;
     this.showForm = true;
   }
 
   deleteProfesseur(id: number) {
     this.professeurs = this.professeurs.filter(p => p.id !== id);
+  }
+
+  getBadgeClass(type: string): string {
+    if (type === 'CM') return 'badge-cm';
+    if (type === 'TD') return 'badge-td';
+    if (type === 'TP') return 'badge-tp';
+    return '';
   }
 }

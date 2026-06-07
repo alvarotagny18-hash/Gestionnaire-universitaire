@@ -1,12 +1,9 @@
 <div class="app-layout">
   <app-sidebar></app-sidebar>
-
   <div class="main-content">
-    
     <app-navbar>
       <h2>Bulletin de Notes</h2>
     </app-navbar>
-
     <div class="page-body">
 
       <!-- Sélection étudiant -->
@@ -35,7 +32,7 @@
       <!-- Bulletin -->
       @if (etudiantSelectionne) {
         <div class="bulletin-card animate__animated animate__fadeInUp">
-          
+
           <!-- En-tête bulletin -->
           <div class="bulletin-header">
             <div class="bulletin-logo">🎓</div>
@@ -56,8 +53,12 @@
               <span class="value">{{ etudiantSelectionne.matricule || 'N/A' }}</span>
             </div>
             <div class="info-item">
-              <span class="label">Filière :</span>
-              <span class="value">{{ etudiantSelectionne.filiere }}</span>
+              <span class="label">Faculté :</span>
+              <span class="value">{{ etudiantSelectionne.faculte }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Département :</span>
+              <span class="value">{{ etudiantSelectionne.departement }}</span>
             </div>
             <div class="info-item">
               <span class="label">Niveau :</span>
@@ -73,22 +74,22 @@
               <thead>
                 <tr>
                   <th>Matière</th>
-                  <th>Semestre</th>
+                  <th class="col-mention">Semestre</th>
                   <th>Note /20</th>
-                  <th>Mention</th>
+                  <th class="col-mention">Mention</th>
                 </tr>
               </thead>
               <tbody>
                 @for (note of notesBulletin; track note.id) {
                   <tr>
                     <td>{{ note.matiere }}</td>
-                    <td>{{ note.semestre }}</td>
+                    <td class="col-mention">{{ note.semestre }}</td>
                     <td>
                       <span class="note-value" [class.good]="note.note >= 10" [class.bad]="note.note < 10">
                         {{ note.note }}/20
                       </span>
                     </td>
-                    <td>
+                    <td class="col-mention">
                       <span class="badge" [ngClass]="getMention(note.note).classe">
                         {{ getMention(note.note).label }}
                       </span>
@@ -104,7 +105,7 @@
                       {{ getMoyenne() }}/20
                     </span>
                   </td>
-                  <td>
+                  <td class="col-mention">
                     <span class="badge" [ngClass]="getMention(getMoyenne()).classe">
                       {{ getMention(getMoyenne()).label }}
                     </span>

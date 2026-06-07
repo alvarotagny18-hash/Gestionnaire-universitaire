@@ -12,7 +12,7 @@
       <div class="actions-bar animate__animated animate__fadeInDown">
         <input
           type="text"
-          placeholder="🔍 Rechercher un étudiant, matricule, filière..."
+          placeholder="🔍 Rechercher un étudiant, matricule, département..."
           class="search-input"
           [(ngModel)]="searchText"
         />
@@ -39,8 +39,20 @@
               <input matInput [(ngModel)]="currentEtudiant.email">
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Filière</mat-label>
-              <input matInput [(ngModel)]="currentEtudiant.filiere">
+              <mat-label>Faculté</mat-label>
+              <mat-select [(ngModel)]="currentEtudiant.faculte" (ngModelChange)="onFaculteChange()">
+                @for (faculte of dataService.getFacultes(); track faculte) {
+                  <mat-option [value]="faculte">{{ faculte }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Département</mat-label>
+              <mat-select [(ngModel)]="currentEtudiant.departement" [disabled]="!currentEtudiant.faculte">
+                @for (dep of departementsDisponibles; track dep) {
+                  <mat-option [value]="dep">{{ dep }}</mat-option>
+                }
+              </mat-select>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Niveau</mat-label>
@@ -63,71 +75,88 @@
       }
 
       <!-- État vide -->
-      @if (getFilieres().length === 0) {
+      @if (getFacultes().length === 0) {
         <div class="empty-page">
           <span class="empty-icon">🎓</span>
           <p>Aucun étudiant trouvé. Ajoutez votre premier étudiant !</p>
         </div>
       }
 
-      <!-- Groupement par filière -->
-      @for (filiere of getFilieres(); track filiere) {
-        <div class="filiere-section animate__animated animate__fadeInUp">
+      <!-- Groupement par Faculté -->
+      @for (faculte of getFacultes(); track faculte) {
+        <div class="faculte-section animate__animated animate__fadeInUp">
 
-          <!-- En-tête filière -->
-          <div class="filiere-header">
-            <div class="filiere-title">
-              <span class="filiere-icon">🏛️</span>
-              <h3>{{ filiere }}</h3>
+          <!-- En-tête faculté -->
+          <div class="faculte-header">
+            <div class="faculte-title">
+              <span class="faculte-icon">🏛️</span>
+              <h3>{{ faculte }}</h3>
             </div>
-            <div class="filiere-stats">
-              <span class="stat-pill">{{ getNbEtudiantsFiliere(filiere) }} étudiants</span>
-              <span class="stat-pill actifs">{{ getNbActifsFiliere(filiere) }} actifs</span>
+            <div class="faculte-stats">
+              <span class="stat-pill">{{ getNbEtudiantsFaculte(faculte) }} étudiants</span>
+              <span class="stat-pill actifs">{{ getNbActifsFaculte(faculte) }} actifs</span>
             </div>
           </div>
 
-          <!-- Groupement par niveau -->
-          @for (niveau of getNiveaux(filiere); track niveau) {
-            @let etudiantsN = getEtudiantsParFiliereNiveau(filiere, niveau);
-            @if (etudiantsN.length > 0) {
-              <div class="niveau-block">
-                <div class="niveau-label">📚 {{ niveau }} — {{ etudiantsN.length }} étudiant(s)</div>
-                <div class="table-card">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Nom</th>
-                        <th>Matricule</th>
-                        <th>Email</th>
-                        <th>Statut</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (etudiant of etudiantsN; track etudiant.id) {
-                        <tr class="animate__animated animate__fadeIn">
-                          <td class="nom-cell">
-                            <span class="avatar-initiale">{{ etudiant.nom.charAt(0) }}</span>
-                            {{ etudiant.nom }}
-                          </td>
-                          <td class="matricule-cell">{{ etudiant.matricule }}</td>
-                          <td>{{ etudiant.email }}</td>
-                          <td>
-                            <span class="badge" [class.active]="etudiant.actif" [class.inactive]="!etudiant.actif">
-                              {{ etudiant.actif ? 'Actif' : 'Inactif' }}
-                            </span>
-                          </td>
-                          <td class="actions">
-                            <button class="btn-edit" (click)="editEtudiant(etudiant)">✏️</button>
-                            <button class="btn-delete" (click)="deleteEtudiant(etudiant.id)">🗑️</button>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
+          <!-- Groupement par Département -->
+          @for (dep of getDepartements(faculte); track dep) {
+            <div class="departement-block">
+              <div class="departement-label">
+                📖 {{ dep }} — {{ getNbEtudiantsDep(faculte, dep) }} étudiant(s)
               </div>
-            }
+
+              <!-- Groupement par Niveau -->
+              @for (niveau of getNiveaux(faculte, dep); track niveau) {
+                @let etudiantsG = getEtudiantsGroupe(faculte, dep, niveau);
+                @if (etudiantsG.length > 0) {
+                  <div class="niveau-block">
+                    <div class="niveau-label">📚 {{ niveau }} — {{ etudiantsG.length }} étudiant(s)</div>
+                    <div class="table-card">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Nom</th>
+                            <th class="col-matricule">Matricule</th>
+                            <th class="col-email">Email</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (etudiant of etudiantsG; track etudiant.id) {
+                            <tr class="animate__animated animate__fadeIn">
+                              <td class="nom-cell">
+                                <span class="avatar-initiale">{{ etudiant.nom.charAt(0) }}</span>
+                                {{ etudiant.nom }}
+                              </td>
+                              <td class="col-matricule matricule-cell">{{ etudiant.matricule }}</td>
+                              <td class="col-email">{{ etudiant.email }}</td>
+                              <td>
+                                <span class="badge" [class.active]="etudiant.actif" [class.inactive]="!etudiant.actif">
+                                  {{ etudiant.actif ? 'Actif' : 'Inactif' }}
+                                </span>
+                              </td>
+                              <td class="actions">
+                                <button class="btn-edit" (click)="editEtudiant(etudiant)">
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                                  </svg>
+                                </button>
+                                <button class="btn-delete" (click)="deleteEtudiant(etudiant.id)">
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"/>
+                                  </svg>
+                                </button>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
           }
 
         </div>
