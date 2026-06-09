@@ -1,7 +1,6 @@
 import { Component, HostListener } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-sidebar',
@@ -9,7 +8,6 @@ import { NgIf } from '@angular/common';
     RouterLink,
     RouterLinkActive,
     MatIconModule,
-    NgIf
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',

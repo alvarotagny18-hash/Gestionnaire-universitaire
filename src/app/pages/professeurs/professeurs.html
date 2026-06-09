@@ -2,7 +2,6 @@
   <app-sidebar></app-sidebar>
 
   <div class="main-content">
-    
     <app-navbar>
       <h2>Gestion des Professeurs</h2>
     </app-navbar>
@@ -10,47 +9,83 @@
     <div class="page-body">
 
       <div class="actions-bar animate__animated animate__fadeInDown">
-        <input 
-          type="text" 
-          placeholder="🔍 Rechercher un professeur..." 
-          class="search-input"
-          [(ngModel)]="searchText"
-        />
-        <button class="btn-add" (click)="openForm()">
-          + Ajouter un professeur
-        </button>
+        <input type="text" placeholder="🔍 Rechercher un professeur..."
+          class="search-input" [(ngModel)]="searchText"/>
+        <button class="btn-add" (click)="openForm()">+ Ajouter un professeur</button>
       </div>
 
       @if (showForm) {
-        <div class="form-card animate__animated animate__fadeInDown">
-          <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} un professeur</h3>
-          <div class="form-grid">
-            <mat-form-field appearance="outline">
-              <mat-label>Nom complet</mat-label>
-              <input matInput [(ngModel)]="currentProfesseur.nom">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Email</mat-label>
-              <input matInput [(ngModel)]="currentProfesseur.email">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Spécialité</mat-label>
-              <input matInput [(ngModel)]="currentProfesseur.specialite">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Grade</mat-label>
-              <mat-select [(ngModel)]="currentProfesseur.grade">
-                <mat-option value="Assistant">Assistant</mat-option>
-                <mat-option value="Chargé de cours">Chargé de cours</mat-option>
-                <mat-option value="Maître de conférences">Maître de conférences</mat-option>
-                <mat-option value="Professeur">Professeur</mat-option>
-              </mat-select>
-            </mat-form-field>
+        <div class="wizard-card animate__animated animate__fadeInDown">
+          <div class="wizard-header">
+            <h3>{{ isEditing ? '✏️ Modifier un professeur' : '✨ Ajouter un professeur' }}</h3>
+            <p>Remplissez les informations du professeur étape par étape</p>
           </div>
-          <div class="form-actions">
+          <div class="wizard-body">
+
+            <!-- Étape 1 : Identité -->
+            <div class="wizard-section">
+              <div class="section-label">
+                <span class="step-badge">1</span>
+                <span>Identité</span>
+              </div>
+              <div class="form-row-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Nom complet</mat-label>
+                  <input matInput [(ngModel)]="currentProfesseur.nom">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Email</mat-label>
+                  <input matInput [(ngModel)]="currentProfesseur.email">
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Étape 2 : Spécialité + Grade -->
+            <div class="wizard-section" [class.disabled-section]="!currentProfesseur.nom">
+              <div class="section-label">
+                <span class="step-badge">2</span>
+                <span>Spécialité & Grade</span>
+              </div>
+              <div class="form-row-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Spécialité</mat-label>
+                  <input matInput [(ngModel)]="currentProfesseur.specialite" [disabled]="!currentProfesseur.nom">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Grade</mat-label>
+                  <mat-select [(ngModel)]="currentProfesseur.grade" [disabled]="!currentProfesseur.nom">
+                    <mat-option value="Assistant">Assistant</mat-option>
+                    <mat-option value="Chargé de cours">Chargé de cours</mat-option>
+                    <mat-option value="Maître de conférences">Maître de conférences</mat-option>
+                    <mat-option value="Professeur">Professeur</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Étape 3 : Types de séance -->
+            <div class="wizard-section" [class.disabled-section]="!currentProfesseur.specialite">
+              <div class="section-label">
+                <span class="step-badge">3</span>
+                <span>Types de séance</span>
+              </div>
+              <div class="form-row-1">
+                <mat-form-field appearance="outline">
+                  <mat-label>Types de séance</mat-label>
+                  <mat-select [(ngModel)]="currentProfesseur.typesSeance" multiple [disabled]="!currentProfesseur.specialite">
+                    @for (type of typesSeanceOptions; track type) {
+                      <mat-option [value]="type">{{ type }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+
+          </div>
+          <div class="wizard-actions">
             <button class="btn-cancel" (click)="closeForm()">Annuler</button>
             <button class="btn-save" (click)="saveProfesseur()">
-              {{ isEditing ? 'Modifier' : 'Enregistrer' }}
+              {{ isEditing ? 'Modifier' : '✨ Enregistrer' }}
             </button>
           </div>
         </div>
@@ -61,9 +96,10 @@
           <thead>
             <tr>
               <th>Nom</th>
-              <th>Email</th>
-              <th>Spécialité</th>
+              <th class="col-email">Email</th>
+              <th class="col-specialite">Spécialité</th>
               <th>Grade</th>
+              <th>Séances</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -71,20 +107,29 @@
             @for (professeur of filteredProfesseurs(); track professeur.id) {
               <tr class="animate__animated animate__fadeIn">
                 <td>{{ professeur.nom }}</td>
-                <td>{{ professeur.email }}</td>
-                <td>{{ professeur.specialite }}</td>
+                <td class="col-email">{{ professeur.email }}</td>
+                <td class="col-specialite">{{ professeur.specialite }}</td>
                 <td><span class="badge-grade">{{ professeur.grade }}</span></td>
+                <td>
+                  <div class="types-seance">
+                    @if (!professeur.typesSeance || professeur.typesSeance.length === 0) {
+                      <span class="no-type">—</span>
+                    }
+                    @for (type of professeur.typesSeance; track type) {
+                      <span class="badge-type" [ngClass]="getBadgeClass(type)">{{ type }}</span>
+                    }
+                  </div>
+                </td>
                 <td class="actions">
-                  <button class="btn-edit" (click)="editProfesseur(professeur)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
-                      <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
-                    </svg>
-                  </button>
-                  <button class="btn-delete" (click)="deleteProfesseur(professeur.id)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3-fill" viewBox="0 0 16 16">
-                      <path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"/>
-                    </svg>
-                  </button>
+                  <button class="btn-edit" (click)="editProfesseur(professeur)">✏️</button>
+                  <button class="btn-delete" (click)="deleteProfesseur(professeur.id)">🗑️</button>
+                </td>
+              </tr>
+            }
+            @if (filteredProfesseurs().length === 0) {
+              <tr>
+                <td colspan="6" style="text-align:center; color:#aaa; padding:30px;">
+                  Aucun professeur trouvé
                 </td>
               </tr>
             }

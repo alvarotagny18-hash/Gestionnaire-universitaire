@@ -5,20 +5,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { NgClass } from '@angular/common';
 import { Sidebar } from '../../shared/sidebar/sidebar';
-import { DataService, NoteItem } from '../../services/data';
+import { DataService, NoteItem, NIVEAUX } from '../../services/data';
 import { Navbar } from '../../shared/navbar/navbar';
 
 @Component({
   selector: 'app-notes',
-  imports: [
-    Sidebar,
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    NgClass,
-    Navbar
-  ],
+  imports: [Sidebar, FormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, NgClass, Navbar],
   templateUrl: './notes.html',
   styleUrl: './notes.scss',
 })
@@ -27,9 +19,13 @@ export class Notes implements OnInit {
   showForm = false;
   isEditing = false;
   notesList: NoteItem[] = [];
-
-  // Vue détaillée
   selectedEtudiant: string | null = null;
+  niveaux = NIVEAUX;
+
+  // Filtres formulaire
+  formFaculte = '';
+  formDepartement = '';
+  formNiveau = '';
 
   constructor(public dataService: DataService) {}
 
@@ -37,26 +33,58 @@ export class Notes implements OnInit {
     this.notesList = [...this.dataService.notesList];
   }
 
-  get nomEtudiants() { return this.dataService.getNomEtudiants(); }
-  get nomCours() { return this.dataService.getNomCours(); }
-
   currentNote: NoteItem = this.emptyNote();
 
   emptyNote(): NoteItem {
-    return { id: 0, etudiant: '', matiere: '', note: 0, semestre: 'Semestre 1' };
+    return { id: 0, etudiant: '', matiere: '', note: 0, semestre: '' };
   }
 
-  // ─── Liste des étudiants uniques (depuis les notes) ───────────────────────
+  // ─── Filtres formulaire ────────────────────────────────────────────────
+  get departementsForm(): string[] {
+    return this.dataService.getDepartements(this.formFaculte);
+  }
+
+  onFormFaculteChange() {
+    this.formDepartement = '';
+    this.formNiveau = '';
+    this.currentNote.etudiant = '';
+    this.currentNote.matiere = '';
+  }
+
+  onFormDepartementChange() {
+    this.formNiveau = '';
+    this.currentNote.etudiant = '';
+    this.currentNote.matiere = '';
+  }
+
+  onFormNiveauChange() {
+    this.currentNote.etudiant = '';
+    this.currentNote.matiere = '';
+  }
+
+  get etudiantsFiltres(): string[] {
+    if (!this.formFaculte || !this.formDepartement || !this.formNiveau) return [];
+    return this.dataService
+      .getEtudiantsParGroupe(this.formFaculte, this.formDepartement, this.formNiveau)
+      .map(e => e.nom);
+  }
+
+  get matieresFiltrees(): string[] {
+    if (!this.formDepartement || !this.formNiveau) return [];
+    return this.dataService
+      .getCoursParDepNiveau(this.formDepartement, this.formNiveau)
+      .map(c => c.intitule);
+  }
+
+  // ─── Liste étudiants avec notes ────────────────────────────────────────
   getEtudiantsAvecNotes(): string[] {
     const noms = this.notesList.map(n => n.etudiant);
     const unique = [...new Set(noms)];
     if (!this.searchText) return unique;
-    return unique.filter(nom =>
-      nom.toLowerCase().includes(this.searchText.toLowerCase())
-    );
+    return unique.filter(nom => nom.toLowerCase().includes(this.searchText.toLowerCase()));
   }
 
-  // ─── Stats globales ────────────────────────────────────────────────────────
+  // ─── Stats globales ────────────────────────────────────────────────────
   getMoyenneGenerale(): string {
     if (this.notesList.length === 0) return '0.00';
     const total = this.notesList.reduce((sum, n) => sum + n.note, 0);
@@ -64,13 +92,11 @@ export class Notes implements OnInit {
   }
 
   getNbAdmis(): number {
-    const etudiants = this.getEtudiantsAvecNotes();
-    return etudiants.filter(nom => this.isEtudiantAdmis(nom)).length;
+    return this.getEtudiantsAvecNotes().filter(nom => this.isEtudiantAdmis(nom)).length;
   }
 
   getNbRecales(): number {
-    const etudiants = this.getEtudiantsAvecNotes();
-    return etudiants.filter(nom => !this.isEtudiantAdmis(nom)).length;
+    return this.getEtudiantsAvecNotes().filter(nom => !this.isEtudiantAdmis(nom)).length;
   }
 
   getMeilleureNote(): number {
@@ -78,7 +104,7 @@ export class Notes implements OnInit {
     return Math.max(...this.notesList.map(n => n.note));
   }
 
-  // ─── Logique par étudiant ──────────────────────────────────────────────────
+  // ─── Logique par étudiant ──────────────────────────────────────────────
   getNotesEtudiant(nom: string): NoteItem[] {
     return this.notesList.filter(n => n.etudiant === nom);
   }
@@ -86,8 +112,7 @@ export class Notes implements OnInit {
   getMoyenneEtudiant(nom: string): string {
     const notes = this.getNotesEtudiant(nom);
     if (notes.length === 0) return '0.00';
-    const total = notes.reduce((sum, n) => sum + n.note, 0);
-    return (total / notes.length).toFixed(2);
+    return (notes.reduce((sum, n) => sum + n.note, 0) / notes.length).toFixed(2);
   }
 
   isEtudiantAdmis(nom: string): boolean {
@@ -100,7 +125,7 @@ export class Notes implements OnInit {
     return this.getNotesEtudiant(nom).filter(n => n.note < 10).length;
   }
 
-  // ─── Navigation ───────────────────────────────────────────────────────────
+  // ─── Navigation ───────────────────────────────────────────────────────
   openFiche(nom: string) {
     this.selectedEtudiant = nom;
     this.showForm = false;
@@ -111,19 +136,27 @@ export class Notes implements OnInit {
     this.showForm = false;
   }
 
-  // ─── Formulaire ───────────────────────────────────────────────────────────
+  // ─── Formulaire ───────────────────────────────────────────────────────
   openForm() {
     this.showForm = true;
     this.isEditing = false;
+    this.formFaculte = '';
+    this.formDepartement = '';
+    this.formNiveau = '';
     this.currentNote = this.emptyNote();
     if (this.selectedEtudiant) {
       this.currentNote.etudiant = this.selectedEtudiant;
+      // Pré-remplir faculté/département/niveau depuis l'étudiant
+      const etudiant = this.dataService.etudiants.find(e => e.nom === this.selectedEtudiant);
+      if (etudiant) {
+        this.formFaculte = etudiant.faculte;
+        this.formDepartement = etudiant.departement;
+        this.formNiveau = etudiant.niveau;
+      }
     }
   }
 
-  closeForm() {
-    this.showForm = false;
-  }
+  closeForm() { this.showForm = false; }
 
   saveNote() {
     if (this.isEditing) {
@@ -139,6 +172,13 @@ export class Notes implements OnInit {
 
   editNote(note: NoteItem) {
     this.currentNote = { ...note };
+    // Pré-remplir les filtres depuis l'étudiant de la note
+    const etudiant = this.dataService.etudiants.find(e => e.nom === note.etudiant);
+    if (etudiant) {
+      this.formFaculte = etudiant.faculte;
+      this.formDepartement = etudiant.departement;
+      this.formNiveau = etudiant.niveau;
+    }
     this.isEditing = true;
     this.showForm = true;
   }
@@ -148,7 +188,7 @@ export class Notes implements OnInit {
     this.dataService.notesList = this.notesList;
   }
 
-  // ─── Mention ──────────────────────────────────────────────────────────────
+  // ─── Mention ──────────────────────────────────────────────────────────
   getMention(note: number): { label: string, classe: string } {
     if (note >= 16) return { label: 'Très Bien', classe: 'mention-tb' };
     if (note >= 14) return { label: 'Bien', classe: 'mention-b' };

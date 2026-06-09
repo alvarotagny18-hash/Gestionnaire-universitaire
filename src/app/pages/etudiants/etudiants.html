@@ -10,66 +10,197 @@
 
       <!-- Barre actions -->
       <div class="actions-bar animate__animated animate__fadeInDown">
-        <input
-          type="text"
-          placeholder="🔍 Rechercher un étudiant, matricule, département..."
-          class="search-input"
-          [(ngModel)]="searchText"
-        />
-        <button class="btn-add" (click)="openForm()">
-          + Ajouter un étudiant
-        </button>
+        <input type="text" placeholder="🔍 Rechercher un étudiant, matricule, département..."
+          class="search-input" [(ngModel)]="searchText"/>
+        <div class="btn-group">
+          <button class="btn-import" (click)="openImport()">📥 Importer CSV</button>
+          <button class="btn-add" (click)="openForm()">+ Ajouter un étudiant</button>
+        </div>
       </div>
 
-      <!-- Formulaire -->
+      <!-- ═══ FORMULAIRE WIZARD ═══ -->
       @if (showForm) {
-        <div class="form-card animate__animated animate__fadeInDown">
-          <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} un étudiant</h3>
-          <div class="form-grid">
-            <mat-form-field appearance="outline">
-              <mat-label>Nom complet</mat-label>
-              <input matInput [(ngModel)]="currentEtudiant.nom">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Matricule</mat-label>
-              <input matInput [(ngModel)]="currentEtudiant.matricule">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Email</mat-label>
-              <input matInput [(ngModel)]="currentEtudiant.email">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Faculté</mat-label>
-              <mat-select [(ngModel)]="currentEtudiant.faculte" (ngModelChange)="onFaculteChange()">
-                @for (faculte of dataService.getFacultes(); track faculte) {
-                  <mat-option [value]="faculte">{{ faculte }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Département</mat-label>
-              <mat-select [(ngModel)]="currentEtudiant.departement" [disabled]="!currentEtudiant.faculte">
-                @for (dep of departementsDisponibles; track dep) {
-                  <mat-option [value]="dep">{{ dep }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Niveau</mat-label>
-              <mat-select [(ngModel)]="currentEtudiant.niveau">
-                <mat-option value="Licence 1">Licence 1</mat-option>
-                <mat-option value="Licence 2">Licence 2</mat-option>
-                <mat-option value="Licence 3">Licence 3</mat-option>
-                <mat-option value="Master 1">Master 1</mat-option>
-                <mat-option value="Master 2">Master 2</mat-option>
-              </mat-select>
-            </mat-form-field>
+        <div class="wizard-card animate__animated animate__fadeInDown">
+          <div class="wizard-header">
+            <h3>{{ isEditing ? '✏️ Modifier un étudiant' : '✨ Ajouter un étudiant' }}</h3>
+            <p>Remplissez les informations de l'étudiant étape par étape</p>
           </div>
-          <div class="form-actions">
+          <div class="wizard-body">
+            <div class="wizard-section">
+              <div class="section-label">
+                <span class="step-badge">1</span>
+                <span>Localisation académique</span>
+              </div>
+              <div class="form-row-3">
+                <mat-form-field appearance="outline">
+                  <mat-label>Faculté</mat-label>
+                  <mat-select [(ngModel)]="currentEtudiant.faculte" (ngModelChange)="onFaculteChange()">
+                    @for (f of dataService.getFacultes(); track f) {
+                      <mat-option [value]="f">{{ f }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Département</mat-label>
+                  <mat-select [(ngModel)]="currentEtudiant.departement" [disabled]="!currentEtudiant.faculte">
+                    @for (d of departementsDisponibles; track d) {
+                      <mat-option [value]="d">{{ d }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Niveau</mat-label>
+                  <mat-select [(ngModel)]="currentEtudiant.niveau" [disabled]="!currentEtudiant.departement">
+                    <mat-option value="Licence 1">Licence 1</mat-option>
+                    <mat-option value="Licence 2">Licence 2</mat-option>
+                    <mat-option value="Licence 3">Licence 3</mat-option>
+                    <mat-option value="Master 1">Master 1</mat-option>
+                    <mat-option value="Master 2">Master 2</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="wizard-section" [class.disabled-section]="!currentEtudiant.niveau">
+              <div class="section-label">
+                <span class="step-badge">2</span>
+                <span>Informations personnelles</span>
+              </div>
+              <div class="form-row-3">
+                <mat-form-field appearance="outline">
+                  <mat-label>Nom complet</mat-label>
+                  <input matInput [(ngModel)]="currentEtudiant.nom" [disabled]="!currentEtudiant.niveau">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Matricule</mat-label>
+                  <input matInput [(ngModel)]="currentEtudiant.matricule" [disabled]="!currentEtudiant.niveau">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Email</mat-label>
+                  <input matInput [(ngModel)]="currentEtudiant.email" [disabled]="!currentEtudiant.niveau">
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="wizard-section" [class.disabled-section]="!currentEtudiant.nom">
+              <div class="section-label">
+                <span class="step-badge">3</span>
+                <span>Statut</span>
+              </div>
+              <div class="form-row-1">
+                <mat-form-field appearance="outline">
+                  <mat-label>Statut</mat-label>
+                  <mat-select [(ngModel)]="currentEtudiant.actif" [disabled]="!currentEtudiant.nom">
+                    <mat-option [value]="true">✅ Actif</mat-option>
+                    <mat-option [value]="false">❌ Inactif</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+          <div class="wizard-actions">
             <button class="btn-cancel" (click)="closeForm()">Annuler</button>
             <button class="btn-save" (click)="saveEtudiant()">
-              {{ isEditing ? 'Modifier' : 'Enregistrer' }}
+              {{ isEditing ? 'Modifier' : '✨ Enregistrer' }}
             </button>
+          </div>
+        </div>
+      }
+
+      <!-- ═══ IMPORT CSV ═══ -->
+      @if (showImport) {
+        <div class="import-card animate__animated animate__fadeInDown">
+          <div class="import-header">
+            <div>
+              <h3>📥 Importer des étudiants</h3>
+              <p>Importez un fichier CSV pour ajouter plusieurs étudiants en une seule fois</p>
+            </div>
+            <button class="btn-modele" (click)="telechargerModele()">
+              ⬇️ Télécharger le modèle CSV
+            </button>
+          </div>
+
+          <div class="import-body">
+            <!-- Zone upload -->
+            <div class="upload-zone">
+              <span class="upload-icon">📂</span>
+              <p>Glissez votre fichier CSV ici ou</p>
+              <label class="btn-file">
+                Choisir un fichier
+                <input type="file" accept=".csv" (change)="onFileSelected($event)" hidden>
+              </label>
+              <span class="upload-hint">Format accepté : .CSV — Séparateur : ; ou ,</span>
+            </div>
+
+            <!-- Format attendu -->
+            <div class="format-info">
+              <p class="format-title">📋 Colonnes requises dans l'ordre :</p>
+              <div class="colonnes">
+                <span class="col-badge">nom</span>
+                <span class="col-badge">matricule</span>
+                <span class="col-badge">email</span>
+                <span class="col-badge">faculte</span>
+                <span class="col-badge">departement</span>
+                <span class="col-badge">niveau</span>
+              </div>
+            </div>
+
+            <!-- Erreur -->
+            @if (importErreur) {
+              <div class="import-erreur animate__animated animate__shakeX">
+                ⚠️ {{ importErreur }}
+              </div>
+            }
+
+            <!-- Succès -->
+            @if (importSucces) {
+              <div class="import-succes animate__animated animate__fadeIn">
+                {{ importSucces }}
+              </div>
+            }
+
+            <!-- Aperçu -->
+            @if (importPreview.length > 0) {
+              <div class="preview-section">
+                <p class="preview-title">👁️ Aperçu — {{ importPreview.length }} étudiant(s) détecté(s)</p>
+                <div class="preview-table-wrap">
+                  <table class="preview-table">
+                    <thead>
+                      <tr>
+                        <th>Nom</th>
+                        <th>Matricule</th>
+                        <th>Faculté</th>
+                        <th>Département</th>
+                        <th>Niveau</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (e of importPreview.slice(0, 5); track e.matricule) {
+                        <tr>
+                          <td>{{ e.nom }}</td>
+                          <td>{{ e.matricule }}</td>
+                          <td>{{ e.faculte }}</td>
+                          <td>{{ e.departement }}</td>
+                          <td>{{ e.niveau }}</td>
+                        </tr>
+                      }
+                      @if (importPreview.length > 5) {
+                        <tr>
+                          <td colspan="5" class="preview-more">
+                            ... et {{ importPreview.length - 5 }} autre(s)
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <button class="btn-confirmer" (click)="confirmerImport()">
+                  ✅ Confirmer l'importation de {{ importPreview.length }} étudiant(s)
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="wizard-actions">
+            <button class="btn-cancel" (click)="closeImport()">Fermer</button>
           </div>
         </div>
       }
@@ -78,15 +209,13 @@
       @if (getFacultes().length === 0) {
         <div class="empty-page">
           <span class="empty-icon">🎓</span>
-          <p>Aucun étudiant trouvé. Ajoutez votre premier étudiant !</p>
+          <p>Aucun étudiant trouvé. Ajoutez votre premier étudiant ou importez un fichier CSV !</p>
         </div>
       }
 
-      <!-- Groupement par Faculté -->
+      <!-- Groupement Faculté → Département → Niveau -->
       @for (faculte of getFacultes(); track faculte) {
         <div class="faculte-section animate__animated animate__fadeInUp">
-
-          <!-- En-tête faculté -->
           <div class="faculte-header">
             <div class="faculte-title">
               <span class="faculte-icon">🏛️</span>
@@ -98,14 +227,10 @@
             </div>
           </div>
 
-          <!-- Groupement par Département -->
           @for (dep of getDepartements(faculte); track dep) {
             <div class="departement-block">
-              <div class="departement-label">
-                📖 {{ dep }} — {{ getNbEtudiantsDep(faculte, dep) }} étudiant(s)
-              </div>
+              <div class="departement-label">📖 {{ dep }} — {{ getNbEtudiantsDep(faculte, dep) }} étudiant(s)</div>
 
-              <!-- Groupement par Niveau -->
               @for (niveau of getNiveaux(faculte, dep); track niveau) {
                 @let etudiantsG = getEtudiantsGroupe(faculte, dep, niveau);
                 @if (etudiantsG.length > 0) {
@@ -137,16 +262,8 @@
                                 </span>
                               </td>
                               <td class="actions">
-                                <button class="btn-edit" (click)="editEtudiant(etudiant)">
-                                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                    <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
-                                  </svg>
-                                </button>
-                                <button class="btn-delete" (click)="deleteEtudiant(etudiant.id)">
-                                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                    <path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"/>
-                                  </svg>
-                                </button>
+                                <button class="btn-edit" (click)="editEtudiant(etudiant)">✏️</button>
+                                <button class="btn-delete" (click)="deleteEtudiant(etudiant.id)">🗑️</button>
                               </td>
                             </tr>
                           }
@@ -158,7 +275,6 @@
               }
             </div>
           }
-
         </div>
       }
 

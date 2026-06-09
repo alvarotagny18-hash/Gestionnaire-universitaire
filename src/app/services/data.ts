@@ -25,19 +25,21 @@ export interface Professeur {
   email: string;
   specialite: string;
   grade: string;
+  typesSeance: string[];
 }
 
 export interface CoursItem {
   id: number;
   intitule: string;
   professeur: string;
-  filiere: string;
+  faculte: string;
+  departement: string;
+  niveau: string;
   credits: number;
   semestre: string;
   volume: number;
 }
 
-// ─── Données UY1 : Facultés et Départements ───────────────────────────────
 export const FACULTES_DEPARTEMENTS: Record<string, string[]> = {
   'Faculté des Sciences (FS)': [
     'Informatique',
@@ -49,40 +51,28 @@ export const FACULTES_DEPARTEMENTS: Record<string, string[]> = {
     'Biologie et Physiologie Animale',
     'Biologie et Physiologie Végétale',
     'Microbiologie',
-    'Sciences de la Terre et de l\'Univers',
+    "Sciences de la Terre et de l'Univers",
   ],
   'Faculté des Arts, Lettres et Sciences Humaines (FALSH)': [
-    'Anglais',
-    'Allemand',
-    'Espagnol',
-    'Lettres Modernes Françaises',
-    'Lettres Bilingues',
-    'Histoire',
-    'Géographie',
-    'Philosophie',
-    'Sociologie',
-    'Psychologie',
-    'Anthropologie',
-    'Langues Africaines et Linguistique',
-    'Sciences du Langage',
-    'Art et Archéologie',
-    'Tourisme et Hôtellerie',
+    'Anglais', 'Allemand', 'Espagnol',
+    'Lettres Modernes Françaises', 'Lettres Bilingues',
+    'Histoire', 'Géographie', 'Philosophie',
+    'Sociologie', 'Psychologie', 'Anthropologie',
+    'Langues Africaines et Linguistique', 'Sciences du Langage',
+    'Art et Archéologie', 'Tourisme et Hôtellerie',
     'Littérature et Civilisations Africaines',
   ],
   'Faculté de Médecine et Sciences Biomédicales (FMSB)': [
-    'Médecine',
-    'Pharmacie',
-    'Sciences Biomédicales',
+    'Médecine', 'Pharmacie', 'Sciences Biomédicales',
   ],
-  'Faculté des Sciences de l\'Éducation (FSE)': [
-    'Sciences de l\'Éducation',
-    'Ingénierie Éducative',
+  "Faculté des Sciences de l'Éducation (FSE)": [
+    "Sciences de l'Éducation", 'Ingénierie Éducative',
   ],
 };
 
-@Injectable({
-  providedIn: 'root'
-})
+export const NIVEAUX = ['Licence 1', 'Licence 2', 'Licence 3', 'Master 1', 'Master 2'];
+
+@Injectable({ providedIn: 'root' })
 export class DataService {
 
   get etudiants(): Etudiant[] {
@@ -119,12 +109,18 @@ export class DataService {
 
   getNomEtudiants() { return this.etudiants.map(e => e.nom); }
   getNomCours() { return this.coursList.map(c => c.intitule); }
+  getFacultes(): string[] { return Object.keys(FACULTES_DEPARTEMENTS); }
+  getDepartements(faculte: string): string[] { return FACULTES_DEPARTEMENTS[faculte] || []; }
 
-  getFacultes(): string[] {
-    return Object.keys(FACULTES_DEPARTEMENTS);
+  // Cours filtrés par département + niveau
+  getCoursParDepNiveau(departement: string, niveau: string): CoursItem[] {
+    return this.coursList.filter(c => c.departement === departement && c.niveau === niveau);
   }
 
-  getDepartements(faculte: string): string[] {
-    return FACULTES_DEPARTEMENTS[faculte] || [];
+  // Étudiants filtrés par faculté + département + niveau
+  getEtudiantsParGroupe(faculte: string, departement: string, niveau: string): Etudiant[] {
+    return this.etudiants.filter(e =>
+      e.faculte === faculte && e.departement === departement && e.niveau === niveau
+    );
   }
 }

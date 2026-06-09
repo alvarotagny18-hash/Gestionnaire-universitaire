@@ -2,102 +2,144 @@
   <app-sidebar></app-sidebar>
 
   <div class="main-content">
-
     <app-navbar>
       <h2>{{ selectedEtudiant ? 'Fiche de ' + selectedEtudiant : 'Gestion des Notes' }}</h2>
     </app-navbar>
 
     <div class="page-body">
 
-      <!-- ═══ VUE LISTE DES ÉTUDIANTS ═══ -->
+      <!-- ═══ VUE LISTE ═══ -->
       @if (!selectedEtudiant) {
 
-        <!-- Cartes résumé -->
         <div class="stats-grid animate__animated animate__fadeInDown">
           <div class="stat-card">
             <div class="stat-icon blue"><span>📊</span></div>
-            <div class="stat-info">
-              <h3>{{ getMoyenneGenerale() }}</h3>
-              <p>Moyenne générale</p>
-            </div>
+            <div class="stat-info"><h3>{{ getMoyenneGenerale() }}</h3><p>Moyenne générale</p></div>
           </div>
           <div class="stat-card">
             <div class="stat-icon green"><span>✅</span></div>
-            <div class="stat-info">
-              <h3>{{ getNbAdmis() }}</h3>
-              <p>Admis</p>
-            </div>
+            <div class="stat-info"><h3>{{ getNbAdmis() }}</h3><p>Admis</p></div>
           </div>
           <div class="stat-card">
             <div class="stat-icon red"><span>❌</span></div>
-            <div class="stat-info">
-              <h3>{{ getNbRecales() }}</h3>
-              <p>Recalés</p>
-            </div>
+            <div class="stat-info"><h3>{{ getNbRecales() }}</h3><p>Recalés</p></div>
           </div>
           <div class="stat-card">
             <div class="stat-icon purple"><span>🏆</span></div>
-            <div class="stat-info">
-              <h3>{{ getMeilleureNote() }}/20</h3>
-              <p>Meilleure note</p>
-            </div>
+            <div class="stat-info"><h3>{{ getMeilleureNote() }}/20</h3><p>Meilleure note</p></div>
           </div>
         </div>
 
-        <!-- Barre de recherche + bouton -->
         <div class="actions-bar animate__animated animate__fadeInDown">
-          <input
-            type="text"
-            placeholder="🔍 Rechercher un étudiant..."
-            class="search-input"
-            [(ngModel)]="searchText"
-          />
-          <button class="btn-add" (click)="openForm()">
-            + Ajouter une note
-          </button>
+          <input type="text" placeholder="🔍 Rechercher un étudiant..."
+            class="search-input" [(ngModel)]="searchText"/>
+          <button class="btn-add" (click)="openForm()">+ Ajouter une note</button>
         </div>
 
-        <!-- Formulaire ajout (depuis liste) -->
+        <!-- Formulaire wizard (liste) -->
         @if (showForm) {
-          <div class="form-card animate__animated animate__fadeInDown">
-            <h3>Ajouter une note</h3>
-            <div class="form-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Étudiant</mat-label>
-                <mat-select [(ngModel)]="currentNote.etudiant">
-                  @for (nom of nomEtudiants; track nom) {
-                    <mat-option [value]="nom">{{ nom }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Matière</mat-label>
-                <mat-select [(ngModel)]="currentNote.matiere">
-                  @for (cours of nomCours; track cours) {
-                    <mat-option [value]="cours">{{ cours }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Note (/20)</mat-label>
-                <input matInput type="number" min="0" max="20" [(ngModel)]="currentNote.note">
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Semestre</mat-label>
-                <mat-select [(ngModel)]="currentNote.semestre">
-                  <mat-option value="Semestre 1">Semestre 1</mat-option>
-                  <mat-option value="Semestre 2">Semestre 2</mat-option>
-                </mat-select>
-              </mat-form-field>
+          <div class="wizard-card animate__animated animate__fadeInDown">
+            <div class="wizard-header">
+              <h3>✨ Ajouter une note</h3>
+              <p>Sélectionnez l'étudiant et la matière étape par étape</p>
             </div>
-            <div class="form-actions">
+            <div class="wizard-body">
+
+              <!-- Étape 1 : Localisation -->
+              <div class="wizard-section">
+                <div class="section-label">
+                  <span class="step-badge">1</span>
+                  <span>Localisation académique</span>
+                </div>
+                <div class="form-row-3">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Faculté</mat-label>
+                    <mat-select [(ngModel)]="formFaculte" (ngModelChange)="onFormFaculteChange()">
+                      @for (f of dataService.getFacultes(); track f) {
+                        <mat-option [value]="f">{{ f }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Département</mat-label>
+                    <mat-select [(ngModel)]="formDepartement" (ngModelChange)="onFormDepartementChange()" [disabled]="!formFaculte">
+                      @for (d of departementsForm; track d) {
+                        <mat-option [value]="d">{{ d }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Niveau</mat-label>
+                    <mat-select [(ngModel)]="formNiveau" (ngModelChange)="onFormNiveauChange()" [disabled]="!formDepartement">
+                      @for (n of niveaux; track n) {
+                        <mat-option [value]="n">{{ n }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Étape 2 : Étudiant + Matière -->
+              <div class="wizard-section" [class.disabled-section]="!formNiveau">
+                <div class="section-label">
+                  <span class="step-badge">2</span>
+                  <span>Étudiant & Matière</span>
+                </div>
+                <div class="form-row-2">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Étudiant</mat-label>
+                    <mat-select [(ngModel)]="currentNote.etudiant" [disabled]="!formNiveau">
+                      @for (nom of etudiantsFiltres; track nom) {
+                        <mat-option [value]="nom">{{ nom }}</mat-option>
+                      }
+                      @if (etudiantsFiltres.length === 0 && formNiveau) {
+                        <mat-option disabled>Aucun étudiant dans ce groupe</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Matière</mat-label>
+                    <mat-select [(ngModel)]="currentNote.matiere" [disabled]="!formNiveau">
+                      @for (m of matieresFiltrees; track m) {
+                        <mat-option [value]="m">{{ m }}</mat-option>
+                      }
+                      @if (matieresFiltrees.length === 0 && formNiveau) {
+                        <mat-option disabled>Aucun cours pour ce niveau</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Étape 3 : Note + Semestre -->
+              <div class="wizard-section" [class.disabled-section]="!currentNote.etudiant">
+                <div class="section-label">
+                  <span class="step-badge">3</span>
+                  <span>Note & Semestre</span>
+                </div>
+                <div class="form-row-2">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Note (/20)</mat-label>
+                    <input matInput type="number" min="0" max="20" [(ngModel)]="currentNote.note" [disabled]="!currentNote.etudiant">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Semestre</mat-label>
+                    <mat-select [(ngModel)]="currentNote.semestre" [disabled]="!currentNote.etudiant">
+                      <mat-option value="Semestre 1">Semestre 1</mat-option>
+                      <mat-option value="Semestre 2">Semestre 2</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+            </div>
+            <div class="wizard-actions">
               <button class="btn-cancel" (click)="closeForm()">Annuler</button>
-              <button class="btn-save" (click)="saveNote()">Enregistrer</button>
+              <button class="btn-save" (click)="saveNote()">✨ Enregistrer</button>
             </div>
           </div>
         }
 
-        <!-- Tableau liste étudiants -->
         <div class="table-card animate__animated animate__fadeInUp">
           <table class="data-table">
             <thead>
@@ -112,10 +154,9 @@
             </thead>
             <tbody>
               @for (nom of getEtudiantsAvecNotes(); track nom) {
-                <tr class="animate__animated animate__fadeIn row-clickable" (click)="openFiche(nom)">
+                <tr class="row-clickable animate__animated animate__fadeIn" (click)="openFiche(nom)">
                   <td class="nom-etudiant">
-                    <span class="avatar-initiale">{{ nom.charAt(0) }}</span>
-                    {{ nom }}
+                    <span class="avatar-initiale">{{ nom.charAt(0) }}</span>{{ nom }}
                   </td>
                   <td>{{ getNotesEtudiant(nom).length }}</td>
                   <td>
@@ -145,20 +186,16 @@
                 </tr>
               }
               @if (getEtudiantsAvecNotes().length === 0) {
-                <tr>
-                  <td colspan="6" class="empty-state">Aucun étudiant trouvé</td>
-                </tr>
+                <tr><td colspan="6" class="empty-state">Aucun étudiant trouvé</td></tr>
               }
             </tbody>
           </table>
         </div>
-
       }
 
-      <!-- ═══ VUE FICHE ÉTUDIANT ═══ -->
+      <!-- ═══ VUE FICHE ═══ -->
       @if (selectedEtudiant) {
 
-        <!-- Bouton retour + infos étudiant -->
         <div class="fiche-header animate__animated animate__fadeInDown">
           <button class="btn-retour" (click)="closeFiche()">← Retour</button>
           <div class="fiche-resume">
@@ -180,49 +217,103 @@
           <button class="btn-add" (click)="openForm()">+ Ajouter une note</button>
         </div>
 
-        <!-- Formulaire modifier/ajouter dans la fiche -->
+        <!-- Formulaire wizard (fiche) -->
         @if (showForm) {
-          <div class="form-card animate__animated animate__fadeInDown">
-            <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} une note</h3>
-            <div class="form-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Étudiant</mat-label>
-                <mat-select [(ngModel)]="currentNote.etudiant">
-                  @for (nom of nomEtudiants; track nom) {
-                    <mat-option [value]="nom">{{ nom }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Matière</mat-label>
-                <mat-select [(ngModel)]="currentNote.matiere">
-                  @for (cours of nomCours; track cours) {
-                    <mat-option [value]="cours">{{ cours }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Note (/20)</mat-label>
-                <input matInput type="number" min="0" max="20" [(ngModel)]="currentNote.note">
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Semestre</mat-label>
-                <mat-select [(ngModel)]="currentNote.semestre">
-                  <mat-option value="Semestre 1">Semestre 1</mat-option>
-                  <mat-option value="Semestre 2">Semestre 2</mat-option>
-                </mat-select>
-              </mat-form-field>
+          <div class="wizard-card animate__animated animate__fadeInDown">
+            <div class="wizard-header">
+              <h3>{{ isEditing ? '✏️ Modifier une note' : '✨ Ajouter une note' }}</h3>
+              <p>{{ isEditing ? 'Modifiez les informations de la note' : 'Ajoutez une note pour ' + selectedEtudiant }}</p>
             </div>
-            <div class="form-actions">
+            <div class="wizard-body">
+
+              <div class="wizard-section">
+                <div class="section-label">
+                  <span class="step-badge">1</span>
+                  <span>Localisation académique</span>
+                </div>
+                <div class="form-row-3">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Faculté</mat-label>
+                    <mat-select [(ngModel)]="formFaculte" (ngModelChange)="onFormFaculteChange()">
+                      @for (f of dataService.getFacultes(); track f) {
+                        <mat-option [value]="f">{{ f }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Département</mat-label>
+                    <mat-select [(ngModel)]="formDepartement" (ngModelChange)="onFormDepartementChange()" [disabled]="!formFaculte">
+                      @for (d of departementsForm; track d) {
+                        <mat-option [value]="d">{{ d }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Niveau</mat-label>
+                    <mat-select [(ngModel)]="formNiveau" (ngModelChange)="onFormNiveauChange()" [disabled]="!formDepartement">
+                      @for (n of niveaux; track n) {
+                        <mat-option [value]="n">{{ n }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="wizard-section" [class.disabled-section]="!formNiveau">
+                <div class="section-label">
+                  <span class="step-badge">2</span>
+                  <span>Étudiant & Matière</span>
+                </div>
+                <div class="form-row-2">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Étudiant</mat-label>
+                    <mat-select [(ngModel)]="currentNote.etudiant" [disabled]="!formNiveau">
+                      @for (nom of etudiantsFiltres; track nom) {
+                        <mat-option [value]="nom">{{ nom }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Matière</mat-label>
+                    <mat-select [(ngModel)]="currentNote.matiere" [disabled]="!formNiveau">
+                      @for (m of matieresFiltrees; track m) {
+                        <mat-option [value]="m">{{ m }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="wizard-section" [class.disabled-section]="!currentNote.etudiant">
+                <div class="section-label">
+                  <span class="step-badge">3</span>
+                  <span>Note & Semestre</span>
+                </div>
+                <div class="form-row-2">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Note (/20)</mat-label>
+                    <input matInput type="number" min="0" max="20" [(ngModel)]="currentNote.note">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Semestre</mat-label>
+                    <mat-select [(ngModel)]="currentNote.semestre">
+                      <mat-option value="Semestre 1">Semestre 1</mat-option>
+                      <mat-option value="Semestre 2">Semestre 2</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+            </div>
+            <div class="wizard-actions">
               <button class="btn-cancel" (click)="closeForm()">Annuler</button>
               <button class="btn-save" (click)="saveNote()">
-                {{ isEditing ? 'Modifier' : 'Enregistrer' }}
+                {{ isEditing ? 'Modifier' : '✨ Enregistrer' }}
               </button>
             </div>
           </div>
         }
 
-        <!-- Tableau des notes par semestre -->
         @for (semestre of ['Semestre 1', 'Semestre 2']; track semestre) {
           @let notesS = getNotesEtudiant(selectedEtudiant).filter(n => n.semestre === semestre);
           @if (notesS.length > 0) {
@@ -244,9 +335,7 @@
                       <tr class="animate__animated animate__fadeIn">
                         <td>{{ note.matiere }}</td>
                         <td>
-                          <span class="note-value"
-                            [class.good]="note.note >= 10"
-                            [class.bad]="note.note < 10">
+                          <span class="note-value" [class.good]="note.note >= 10" [class.bad]="note.note < 10">
                             {{ note.note }}/20
                           </span>
                         </td>
@@ -263,16 +352,8 @@
                           }
                         </td>
                         <td class="actions">
-                          <button class="btn-edit" (click)="editNote(note)">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
-                              <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
-                            </svg>
-                          </button>
-                          <button class="btn-delete" (click)="deleteNote(note.id)">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3-fill" viewBox="0 0 16 16">
-                              <path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"/>
-                            </svg>
-                          </button>
+                          <button class="btn-edit" (click)="editNote(note)">✏️</button>
+                          <button class="btn-delete" (click)="deleteNote(note.id)">🗑️</button>
                         </td>
                       </tr>
                     }
@@ -282,7 +363,6 @@
             </div>
           }
         }
-
       }
 
     </div>

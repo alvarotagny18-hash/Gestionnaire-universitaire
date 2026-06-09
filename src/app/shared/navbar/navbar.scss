@@ -9,6 +9,32 @@
   top: 0;
   z-index: 50;
 
+  // Tablette
+  @media (max-width: 1024px) and (min-width: 769px) {
+    padding: 15px 20px;
+  }
+
+  // Mobile → laisser de la place au hamburger (62px)
+  @media (max-width: 768px) {
+    padding: 15px 15px 15px 70px;
+  }
+
+  // Titre injecté via ng-content
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a237e;
+
+    @media (max-width: 768px) {
+      font-size: 17px;
+    }
+
+    @media (max-width: 480px) {
+      font-size: 15px;
+    }
+  }
+
   .navbar-right {
     display: flex;
     align-items: center;
@@ -35,6 +61,13 @@
       font-weight: 700;
       font-size: 16px;
       cursor: pointer;
+      flex-shrink: 0;
+
+      @media (max-width: 480px) {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+      }
     }
   }
 }

@@ -1,19 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { NgClass } from '@angular/common';
 import { Sidebar } from '../../shared/sidebar/sidebar';
+import { DataService, Professeur } from '../../services/data';
 import { Navbar } from '../../shared/navbar/navbar';
-
-interface Professeur {
-  id: number;
-  nom: string;
-  email: string;
-  specialite: string;
-  grade: string;
-  typesSeance: string[]; // CM, TD, TP
-}
 
 @Component({
   selector: 'app-professeurs',
@@ -23,24 +16,25 @@ interface Professeur {
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    NgClass,
     Navbar
   ],
   templateUrl: './professeurs.html',
   styleUrl: './professeurs.scss',
 })
-export class Professeurs {
+export class Professeurs implements OnInit {
   searchText = '';
   showForm = false;
   isEditing = false;
 
   typesSeanceOptions = ['CM', 'TD', 'TP'];
+  professeurs: Professeur[] = [];
 
-  professeurs: Professeur[] = [
-    { id: 1, nom: 'Dr. Mbarga Paul', email: 'mbarga@uy1.cm', specialite: 'Algorithmique', grade: 'Maître de conférences', typesSeance: [] },
-    { id: 2, nom: 'Pr. Atangana Claire', email: 'atangana@uy1.cm', specialite: 'Mathématiques', grade: 'Professeur', typesSeance: [] },
-    { id: 3, nom: 'Dr. Biya Marc', email: 'biya@uy1.cm', specialite: 'Réseaux', grade: 'Assistant', typesSeance: [] },
-    { id: 4, nom: 'Dr. Nkoa Julie', email: 'nkoa@uy1.cm', specialite: 'Base de données', grade: 'Chargé de cours', typesSeance: [] },
-  ];
+  constructor(public dataService: DataService) {}
+
+  ngOnInit() {
+    this.professeurs = this.dataService.professeurs;
+  }
 
   currentProfesseur: Professeur = this.emptyProfesseur();
 
@@ -74,17 +68,19 @@ export class Professeurs {
       this.currentProfesseur.id = Date.now();
       this.professeurs.push({ ...this.currentProfesseur });
     }
+    this.dataService.professeurs = this.professeurs;
     this.closeForm();
   }
 
   editProfesseur(professeur: Professeur) {
-    this.currentProfesseur = { ...professeur, typesSeance: [...professeur.typesSeance] };
+    this.currentProfesseur = { ...professeur, typesSeance: [...(professeur.typesSeance || [])] };
     this.isEditing = true;
     this.showForm = true;
   }
 
   deleteProfesseur(id: number) {
     this.professeurs = this.professeurs.filter(p => p.id !== id);
+    this.dataService.professeurs = this.professeurs;
   }
 
   getBadgeClass(type: string): string {

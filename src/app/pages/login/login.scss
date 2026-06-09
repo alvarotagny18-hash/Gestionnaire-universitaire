@@ -6,8 +6,9 @@
   background: linear-gradient(135deg, #1a237e 0%, #7c4dff 50%, #00bcd4 100%);
   position: relative;
   overflow: hidden;
+  padding: 20px;
 
-  // Cercles décoratifs en arrière-plan
+  // Cercles décoratifs
   &::before {
     content: '';
     position: absolute;
@@ -17,6 +18,11 @@
     background: rgba(255, 255, 255, 0.05);
     top: -100px;
     left: -100px;
+
+    @media (max-width: 480px) {
+      width: 250px;
+      height: 250px;
+    }
   }
 
   &::after {
@@ -28,6 +34,11 @@
     background: rgba(255, 255, 255, 0.05);
     bottom: -80px;
     right: -80px;
+
+    @media (max-width: 480px) {
+      width: 200px;
+      height: 200px;
+    }
   }
 }
 
@@ -40,11 +51,25 @@
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
   position: relative;
   z-index: 1;
+
+  @media (max-width: 768px) {
+    padding: 40px 30px;
+    border-radius: 16px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 30px 20px;
+    border-radius: 14px;
+  }
 }
 
 .login-header {
   text-align: center;
   margin-bottom: 40px;
+
+  @media (max-width: 480px) {
+    margin-bottom: 25px;
+  }
 
   .logo {
     display: flex;
@@ -55,6 +80,10 @@
 
     .logo-icon {
       font-size: 40px;
+
+      @media (max-width: 480px) {
+        font-size: 32px;
+      }
     }
 
     h1 {
@@ -64,6 +93,10 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin: 0;
+
+      @media (max-width: 480px) {
+        font-size: 26px;
+      }
     }
   }
 
@@ -71,6 +104,10 @@
     color: #888;
     font-size: 14px;
     margin: 0;
+
+    @media (max-width: 480px) {
+      font-size: 13px;
+    }
   }
 }
 
@@ -97,6 +134,11 @@
   margin-top: 10px;
   transition: all 0.3s ease;
 
+  @media (max-width: 480px) {
+    padding: 13px;
+    font-size: 15px;
+  }
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 25px rgba(124, 77, 255, 0.4);
@@ -106,6 +148,7 @@
     transform: translateY(0);
   }
 }
+
 .error-message {
   background: #ffebee;
   color: #e53935;

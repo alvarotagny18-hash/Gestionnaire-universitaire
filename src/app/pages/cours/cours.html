@@ -1,3 +1,4 @@
+
 <div class="app-layout">
   <app-sidebar></app-sidebar>
 
@@ -10,128 +11,178 @@
 
       <!-- Barre actions -->
       <div class="actions-bar animate__animated animate__fadeInDown">
-        <input
-          type="text"
-          placeholder="🔍 Rechercher un cours, professeur, filière..."
-          class="search-input"
-          [(ngModel)]="searchText"
-        />
-        <button class="btn-add" (click)="openForm()">
-          + Ajouter un cours
-        </button>
+        <input type="text" placeholder="🔍 Rechercher un cours, département..."
+          class="search-input" [(ngModel)]="searchText"/>
+        <button class="btn-add" (click)="openForm()">+ Ajouter un cours</button>
       </div>
 
-      <!-- Formulaire -->
+      <!-- Formulaire wizard -->
       @if (showForm) {
-        <div class="form-card animate__animated animate__fadeInDown">
-          <h3>{{ isEditing ? 'Modifier' : 'Ajouter' }} un cours</h3>
-          <div class="form-grid">
-            <mat-form-field appearance="outline">
-              <mat-label>Intitulé du cours</mat-label>
-              <input matInput [(ngModel)]="currentCours.intitule">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Professeur</mat-label>
-              <input matInput [(ngModel)]="currentCours.professeur">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Filière</mat-label>
-              <input matInput [(ngModel)]="currentCours.filiere">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Crédits</mat-label>
-              <input matInput type="number" [(ngModel)]="currentCours.credits">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Semestre</mat-label>
-              <mat-select [(ngModel)]="currentCours.semestre">
-                <mat-option value="Semestre 1">Semestre 1</mat-option>
-                <mat-option value="Semestre 2">Semestre 2</mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Volume horaire (h)</mat-label>
-              <input matInput type="number" [(ngModel)]="currentCours.volume">
-            </mat-form-field>
+        <div class="wizard-card animate__animated animate__fadeInDown">
+          <div class="wizard-header">
+            <h3>{{ isEditing ? '✏️ Modifier un cours' : '✨ Ajouter un cours' }}</h3>
+            <p>Remplissez les informations du cours étape par étape</p>
           </div>
-          <div class="form-actions">
+
+          <div class="wizard-body">
+            <!-- Ligne 1 : Faculté + Département + Niveau -->
+            <div class="wizard-section">
+              <div class="section-label">
+                <span class="step-badge">1</span>
+                <span>Localisation académique</span>
+              </div>
+              <div class="form-row-3">
+                <mat-form-field appearance="outline">
+                  <mat-label>Faculté</mat-label>
+                  <mat-select [(ngModel)]="currentCours.faculte" (ngModelChange)="onFaculteChange()">
+                    @for (f of dataService.getFacultes(); track f) {
+                      <mat-option [value]="f">{{ f }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Département</mat-label>
+                  <mat-select [(ngModel)]="currentCours.departement" (ngModelChange)="onDepartementChange()" [disabled]="!currentCours.faculte">
+                    @for (d of departementsDisponibles; track d) {
+                      <mat-option [value]="d">{{ d }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Niveau</mat-label>
+                  <mat-select [(ngModel)]="currentCours.niveau" [disabled]="!currentCours.departement">
+                    @for (n of niveaux; track n) {
+                      <mat-option [value]="n">{{ n }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Ligne 2 : Infos cours -->
+            <div class="wizard-section">
+              <div class="section-label">
+                <span class="step-badge">2</span>
+                <span>Informations du cours</span>
+              </div>
+              <div class="form-row-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Intitulé du cours</mat-label>
+                  <input matInput [(ngModel)]="currentCours.intitule">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Professeur</mat-label>
+                  <input matInput [(ngModel)]="currentCours.professeur">
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Ligne 3 : Détails -->
+            <div class="wizard-section">
+              <div class="section-label">
+                <span class="step-badge">3</span>
+                <span>Détails pédagogiques</span>
+              </div>
+              <div class="form-row-3">
+                <mat-form-field appearance="outline">
+                  <mat-label>Crédits</mat-label>
+                  <input matInput type="number" [(ngModel)]="currentCours.credits">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Semestre</mat-label>
+                  <mat-select [(ngModel)]="currentCours.semestre">
+                    <mat-option value="Semestre 1">Semestre 1</mat-option>
+                    <mat-option value="Semestre 2">Semestre 2</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Volume horaire (h)</mat-label>
+                  <input matInput type="number" [(ngModel)]="currentCours.volume">
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-actions">
             <button class="btn-cancel" (click)="closeForm()">Annuler</button>
             <button class="btn-save" (click)="saveCours()">
-              {{ isEditing ? 'Modifier' : 'Enregistrer' }}
+              {{ isEditing ? 'Modifier' : '✨ Enregistrer' }}
             </button>
           </div>
         </div>
       }
 
       <!-- État vide -->
-      @if (getFilieres().length === 0) {
+      @if (getFacultes().length === 0) {
         <div class="empty-page">
           <span class="empty-icon">📚</span>
           <p>Aucun cours trouvé. Ajoutez votre premier cours !</p>
         </div>
       }
 
-      <!-- Groupement par filière -->
-      @for (filiere of getFilieres(); track filiere) {
-        <div class="filiere-section animate__animated animate__fadeInUp">
-
-          <!-- En-tête filière -->
-          <div class="filiere-header">
-            <div class="filiere-title">
-              <span class="filiere-icon">🎓</span>
-              <h3>{{ filiere }}</h3>
-            </div>
-            <div class="filiere-stats">
-              <span class="stat-pill">{{ getNbCoursFiliere(filiere) }} cours</span>
-              <span class="stat-pill credits">{{ getTotalCreditsFiliere(filiere) }} crédits</span>
+      <!-- Groupement : Faculté → Département → Niveau → Semestre -->
+      @for (faculte of getFacultes(); track faculte) {
+        <div class="faculte-section animate__animated animate__fadeInUp">
+          <div class="faculte-header">
+            <div class="faculte-title">
+              <span class="faculte-icon">🏛️</span>
+              <h3>{{ faculte }}</h3>
             </div>
           </div>
 
-          <!-- Groupement par semestre -->
-          @for (semestre of ['Semestre 1', 'Semestre 2']; track semestre) {
-            @let coursS = getCoursParFiliereSemestre(filiere, semestre);
-            @if (coursS.length > 0) {
-              <div class="semestre-block">
-                <div class="semestre-label">📅 {{ semestre }}</div>
-                <div class="table-card">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Intitulé</th>
-                        <th>Professeur</th>
-                        <th>Crédits</th>
-                        <th>Volume</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (cours of coursS; track cours.id) {
-                        <tr class="animate__animated animate__fadeIn">
-                          <td class="intitule-cell">{{ cours.intitule }}</td>
-                          <td>{{ cours.professeur }}</td>
-                          <td><span class="badge-credits">{{ cours.credits }} cr</span></td>
-                          <td>{{ cours.volume }}h</td>
-                          <td class="actions">
-                            <button class="btn-edit" (click)="editCours(cours)">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
-                                <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
-                              </svg>
-                            </button>
-                            <button class="btn-delete" (click)="deleteCours(cours.id)">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3-fill" viewBox="0 0 16 16">
-                                <path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"/>
-                              </svg>
-                            </button>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
+          @for (dep of getDepartementsAffichage(faculte); track dep) {
+            <div class="departement-block">
+              <div class="departement-header">
+                <span class="dep-label">📖 {{ dep }}</span>
+                <div class="dep-stats">
+                  <span class="stat-pill">{{ getNbCoursDep(faculte, dep) }} cours</span>
+                  <span class="stat-pill credits">{{ getTotalCreditsDep(faculte, dep) }} crédits</span>
                 </div>
               </div>
-            }
-          }
 
+              @for (niveau of getNiveauxAffichage(faculte, dep); track niveau) {
+                <div class="niveau-block">
+                  <div class="niveau-label">🎓 {{ niveau }}</div>
+
+                  @for (semestre of ['Semestre 1', 'Semestre 2']; track semestre) {
+                    @let coursG = getCoursGroupe(faculte, dep, niveau, semestre);
+                    @if (coursG.length > 0) {
+                      <div class="semestre-block">
+                        <div class="semestre-label">📅 {{ semestre }}</div>
+                        <div class="table-card">
+                          <table class="data-table">
+                            <thead>
+                              <tr>
+                                <th>Intitulé</th>
+                                <th>Professeur</th>
+                                <th>Crédits</th>
+                                <th>Volume</th>
+                                <th>Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (cours of coursG; track cours.id) {
+                                <tr class="animate__animated animate__fadeIn">
+                                  <td class="intitule-cell">{{ cours.intitule }}</td>
+                                  <td>{{ cours.professeur }}</td>
+                                  <td><span class="badge-credits">{{ cours.credits }} cr</span></td>
+                                  <td>{{ cours.volume }}h</td>
+                                  <td class="actions">
+                                    <button class="btn-edit" (click)="editCours(cours)">✏️</button>
+                                    <button class="btn-delete" (click)="deleteCours(cours.id)">🗑️</button>
+                                  </td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          }
         </div>
       }
 

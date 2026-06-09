@@ -4,19 +4,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Sidebar } from '../../shared/sidebar/sidebar';
-import { DataService, CoursItem } from '../../services/data';
+import { DataService, CoursItem, NIVEAUX } from '../../services/data';
 import { Navbar } from '../../shared/navbar/navbar';
 
 @Component({
   selector: 'app-cours',
-  imports: [
-    Sidebar,
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    Navbar
-  ],
+  imports: [Sidebar, FormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, Navbar],
   templateUrl: './cours.html',
   styleUrl: './cours.scss',
 })
@@ -24,6 +17,7 @@ export class Cours {
   searchText = '';
   showForm = false;
   isEditing = false;
+  niveaux = NIVEAUX;
 
   constructor(public dataService: DataService) {}
 
@@ -32,53 +26,77 @@ export class Cours {
   currentCours: CoursItem = this.emptyCours();
 
   emptyCours(): CoursItem {
-    return { id: 0, intitule: '', professeur: '', filiere: '', credits: 3, semestre: 'Semestre 1', volume: 30 };
+    return { id: 0, intitule: '', professeur: '', faculte: '', departement: '', niveau: '', credits: 3, semestre: '', volume: 30 };
   }
 
-  // ─── Filières uniques ──────────────────────────────────────────────────────
-  getFilieres(): string[] {
+  // ─── Départements filtrés ──────────────────────────────────────────────
+  get departementsDisponibles(): string[] {
+    return this.dataService.getDepartements(this.currentCours.faculte);
+  }
+
+  onFaculteChange() {
+    this.currentCours.departement = '';
+    this.currentCours.niveau = '';
+  }
+
+  onDepartementChange() {
+    this.currentCours.niveau = '';
+  }
+
+  // ─── Groupement affichage ──────────────────────────────────────────────
+  getFacultes(): string[] {
     const liste = this.searchText ? this.filteredCours() : this.coursList;
-    const filieres = liste.map(c => c.filiere).filter(f => f);
-    return [...new Set(filieres)].sort();
+    return [...new Set(liste.map(c => c.faculte).filter(f => f))].sort();
   }
 
-  // ─── Cours filtrés par filière et semestre ─────────────────────────────────
-  getCoursParFiliereSemestre(filiere: string, semestre: string): CoursItem[] {
+  getDepartementsAffichage(faculte: string): string[] {
     const liste = this.searchText ? this.filteredCours() : this.coursList;
-    return liste.filter(c => c.filiere === filiere && c.semestre === semestre);
+    return [...new Set(liste.filter(c => c.faculte === faculte).map(c => c.departement))].sort();
   }
 
-  // ─── Stats par filière ─────────────────────────────────────────────────────
-  getNbCoursFiliere(filiere: string): number {
-    return this.coursList.filter(c => c.filiere === filiere).length;
+  getNiveauxAffichage(faculte: string, dep: string): string[] {
+    const liste = this.searchText ? this.filteredCours() : this.coursList;
+    const niveaux = liste.filter(c => c.faculte === faculte && c.departement === dep).map(c => c.niveau);
+    return [...new Set(niveaux)].sort((a, b) => NIVEAUX.indexOf(a) - NIVEAUX.indexOf(b));
   }
 
-  getTotalCreditsFiliere(filiere: string): number {
+  getCoursGroupe(faculte: string, dep: string, niveau: string, semestre: string): CoursItem[] {
+    const liste = this.searchText ? this.filteredCours() : this.coursList;
+    return liste.filter(c =>
+      c.faculte === faculte && c.departement === dep &&
+      c.niveau === niveau && c.semestre === semestre
+    );
+  }
+
+  getNbCoursDep(faculte: string, dep: string): number {
+    return this.coursList.filter(c => c.faculte === faculte && c.departement === dep).length;
+  }
+
+  getTotalCreditsDep(faculte: string, dep: string): number {
     return this.coursList
-      .filter(c => c.filiere === filiere)
+      .filter(c => c.faculte === faculte && c.departement === dep)
       .reduce((sum, c) => sum + c.credits, 0);
   }
 
-  // ─── Recherche ─────────────────────────────────────────────────────────────
+  // ─── Recherche ─────────────────────────────────────────────────────────
   filteredCours(): CoursItem[] {
     if (!this.searchText) return this.coursList;
     return this.coursList.filter(c =>
       c.intitule.toLowerCase().includes(this.searchText.toLowerCase()) ||
       c.professeur.toLowerCase().includes(this.searchText.toLowerCase()) ||
-      c.filiere.toLowerCase().includes(this.searchText.toLowerCase())
+      c.departement.toLowerCase().includes(this.searchText.toLowerCase()) ||
+      c.faculte.toLowerCase().includes(this.searchText.toLowerCase())
     );
   }
 
-  // ─── CRUD ──────────────────────────────────────────────────────────────────
+  // ─── CRUD ──────────────────────────────────────────────────────────────
   openForm() {
     this.showForm = true;
     this.isEditing = false;
     this.currentCours = this.emptyCours();
   }
 
-  closeForm() {
-    this.showForm = false;
-  }
+  closeForm() { this.showForm = false; }
 
   saveCours() {
     const liste = this.dataService.coursList;
