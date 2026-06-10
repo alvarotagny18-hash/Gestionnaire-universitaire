@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -10,11 +10,8 @@ import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-login',
   imports: [
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatIconModule,
-    MatButtonModule
+    FormsModule, MatFormFieldModule, MatInputModule,
+    MatIconModule, MatButtonModule, RouterLink
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',

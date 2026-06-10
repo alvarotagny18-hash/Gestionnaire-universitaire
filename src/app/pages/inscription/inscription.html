@@ -1,0 +1,109 @@
+<div class="inscription-container">
+  <div class="inscription-card animate__animated animate__fadeInDown">
+
+    @if (!succes) {
+      <div class="inscription-header">
+        <div class="logo">
+          <span class="logo-icon">🎓</span>
+          <h1>GestUni</h1>
+        </div>
+        <h2>Inscription en ligne</h2>
+        <p>Remplissez le formulaire pour vous inscrire. Votre dossier sera validé par l'administration.</p>
+      </div>
+
+      <div class="inscription-form">
+
+        @if (erreur) {
+          <div class="error-message animate__animated animate__shakeX">
+            ⚠️ {{ erreur }}
+          </div>
+        }
+
+        <!-- Étape 1 : Localisation -->
+        <div class="form-section">
+          <div class="section-title">
+            <span class="step-dot">1</span>
+            <span>Localisation académique</span>
+          </div>
+          <div class="form-row-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Faculté</mat-label>
+              <mat-select [(ngModel)]="faculte" (ngModelChange)="onFaculteChange()">
+                @for (f of facultes; track f) {
+                  <mat-option [value]="f">{{ f }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Département</mat-label>
+              <mat-select [(ngModel)]="departement" [disabled]="!faculte">
+                @for (d of departements; track d) {
+                  <mat-option [value]="d">{{ d }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Niveau</mat-label>
+              <mat-select [(ngModel)]="niveau" [disabled]="!departement">
+                @for (n of niveaux; track n) {
+                  <mat-option [value]="n">{{ n }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Étape 2 : Infos personnelles -->
+        <div class="form-section" [class.disabled-section]="!niveau">
+          <div class="section-title">
+            <span class="step-dot">2</span>
+            <span>Informations personnelles</span>
+          </div>
+          <div class="form-row-2">
+            <mat-form-field appearance="outline">
+              <mat-label>Nom complet</mat-label>
+              <input matInput [(ngModel)]="nom" [disabled]="!niveau">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Matricule</mat-label>
+              <input matInput [(ngModel)]="matricule" [disabled]="!niveau">
+            </mat-form-field>
+          </div>
+          <div class="form-row-1">
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" [(ngModel)]="email" [disabled]="!niveau">
+            </mat-form-field>
+          </div>
+        </div>
+
+        <button class="btn-soumettre" (click)="soumettre()" [disabled]="!nom || !matricule || !email || !faculte || !departement || !niveau">
+          ✨ Soumettre ma demande d'inscription
+        </button>
+
+        <p class="login-link">
+          Déjà inscrit ? <a routerLink="/login">Retour à la connexion</a>
+        </p>
+
+      </div>
+    }
+
+    <!-- Message succès -->
+    @if (succes) {
+      <div class="succes-container animate__animated animate__fadeIn">
+        <div class="succes-icon">✅</div>
+        <h2>Demande envoyée !</h2>
+        <p>Votre demande d'inscription a été soumise avec succès. L'administration examinera votre dossier et vous contactera.</p>
+        <div class="succes-info">
+          <div class="info-row"><span class="label">Nom :</span><span>{{ nom }}</span></div>
+          <div class="info-row"><span class="label">Matricule :</span><span>{{ matricule }}</span></div>
+          <div class="info-row"><span class="label">Faculté :</span><span>{{ faculte }}</span></div>
+          <div class="info-row"><span class="label">Département :</span><span>{{ departement }}</span></div>
+          <div class="info-row"><span class="label">Niveau :</span><span>{{ niveau }}</span></div>
+        </div>
+        <a routerLink="/login" class="btn-retour">← Retour à la connexion</a>
+      </div>
+    }
+
+  </div>
+</div>
